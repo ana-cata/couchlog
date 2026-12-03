@@ -126,6 +126,15 @@ def discover_rated(kind, filters):
     return [_title_from(raw, kind) for raw in _get(path, query).get('results', [])]
 
 
+def discover_popular(kind, filters):
+    """Movies or series that match `filters` (TMDB's own, like {'with_genres': '18'}; empty for any), the most popular
+    first among those with enough votes (so not an unreleased title with no votes yet), first page only. Nothing is
+    saved."""
+    path = '/discover/movie' if kind == 'movie' else '/discover/tv'
+    query = {**filters, 'sort_by': 'popularity.desc', 'vote_count.gte': MIN_VOTES[kind]}
+    return [_title_from(raw, kind) for raw in _get(path, query).get('results', [])]
+
+
 def _named(items):
     return [{'id': item['id'], 'name': item.get('name') or ''} for item in items or [] if item.get('id')]
 
@@ -135,9 +144,10 @@ MAIN_CAST = 5
 
 
 def get_details(kind, tmdb_id):
-    """One movie or series with what the "For you" suggestions compare: the fields of `get_title`, plus `keywords`,
-    `makers` (a movie's directors, a series' creators) and `cast` (the first 5 actors). One call: the
-    keywords and the credits come with the title (`append_to_response`). Nothing is saved."""
+    """One movie or series with what the "For you" suggestions compare: the fields of `get_title` (and for a series
+    its typical episode length), plus `keywords`, `makers` (a movie's directors, a series' creators) and `cast` (the
+    first 5 actors). One call: the keywords and the credits come with the title (`append_to_response`). Nothing is
+    saved."""
     path = f'/movie/{tmdb_id}' if kind == 'movie' else f'/tv/{tmdb_id}'
     raw = _get(path, {'append_to_response': 'keywords,credits'})
     credits = raw.get('credits') or {}
@@ -148,8 +158,13 @@ def get_details(kind, tmdb_id):
     else:
         keywords = (raw.get('keywords') or {}).get('results')
         makers = raw.get('created_by')
+    title = _title_from(raw, kind)
+    if kind == 'series':
+        # A series' length is its typical episode (the mood quiz shows it): TMDB's own, else its last episode's.
+        lengths = raw.get('episode_run_time') or [(raw.get('last_episode_to_air') or {}).get('runtime')]
+        title['runtime'] = lengths[0] or None
     return {
-        **_title_from(raw, kind),
+        **title,
         'keywords': _named(keywords),
         'makers': _named(makers),
         'cast': _named(cast),
