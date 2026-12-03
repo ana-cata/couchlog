@@ -10,8 +10,7 @@ quiz can reuse it. Popularity is never part of it.
   keywords about where a title came from, like "based on novel or book" (`is_a_theme`; my decisions).
 - A candidate's **score** adds up, for each signal, the points of the traits they share times the signal's weight. It is
   only suggested with a **real link** to a title the account likes: a shared director, creator, actor or theme
-  (`REAL_LINKS`); a genre or a decade alone is not enough. The liked title with a real link that added the most is the
-  reason given, with what they share (`ranked`).
+  (`REAL_LINKS`); a genre or a decade alone is not enough (`ranked`).
 """
 
 from dataclasses import dataclass
@@ -23,8 +22,6 @@ from .models import DroppedSeries, Rating, Title, ToWatchItem, Watch
 TRAIT_POINTS = {'maker': 3, 'cast': 1.5, 'keyword': 1, 'genre': 1, 'decade': 0.5}
 # What a candidate must share with a title the account likes to be suggested at all (my decision on review).
 REAL_LINKS = ('maker', 'cast', 'keyword')
-# How many shared things the reason names at most.
-REASON_WORDS = 3
 # TMDB keywords that say where a title came from or how it was made, not what it is about. They are not compared
 # (my decision on review): any keyword starting with "based on " (novel or book, comic, true story...) and these.
 NOT_A_THEME = {
@@ -38,6 +35,7 @@ def is_a_theme(keyword):
     name = (keyword.get('name') or '').strip().lower()
     return not name.startswith('based on ') and name not in NOT_A_THEME
 
+
 # How much each thing the account did counts. A rating wins over the rest, then dropping, then watching, then To Watch.
 STAR_WEIGHTS = {5: 3, 4: 2, 3: 0, 2: -2, 1: -3}
 DROPPED_AT_THE_END = -1  # dropped with every aired episode watched
@@ -48,30 +46,10 @@ TO_WATCH = 0.5
 
 @dataclass
 class Signal:
-    """One of the account's titles and how much it counts. `what` is what the account did, as the reason says it
-    ("5 stars", "watched", "on your To Watch list")."""
+    """One of the account's titles and how much it counts."""
 
     title: Title
     weight: float
-    what: str = ''
-
-    def reason(self, shared):
-        """Why a candidate that shares `shared` (traits) with this title is suggested, as the words before the title's
-        name, the name and the words after it: "Dragon and kingdom, like" *Game of Thrones* "(5 stars)"."""
-        words = shared_words(self.title, shared)
-        return {'before': f'{words}, like', 'name': self.title.title, 'after': f'({self.what})'}
-
-
-def shared_words(title, shared):
-    """What `title` shares (`shared`, traits) in words: up to 3 names, the people first, then the themes, the genres
-    and the decade, each in TMDB's order, like "Brad Pitt and survival". The first letter is a capital."""
-    names = []
-    for name, items in (('maker', title.makers), ('cast', title.cast), ('keyword', title.keywords), ('genre', title.genres)):
-        names += [item['name'] for item in items if (name, item['id']) in shared and item['name']]
-    names += [f'the {value}s' for name, value in shared if name == 'decade']
-    names = names[:REASON_WORDS]
-    words = names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
-    return words[:1].upper() + words[1:]
 
 
 def traits(title):
@@ -104,10 +82,10 @@ def signals(user, kind, today):
     """
     by_title = {}
     for item in ToWatchItem.objects.filter(user=user, removed_at=None, title__kind=kind).select_related('title'):
-        by_title[item.title_id] = Signal(item.title, TO_WATCH, 'on your To Watch list')
+        by_title[item.title_id] = Signal(item.title, TO_WATCH)
     watched = Title.objects.filter(kind=kind, id__in=Watch.objects.filter(user=user).values('title'))
     for title in watched:
-        by_title[title.id] = Signal(title, WATCHED, 'watched')
+        by_title[title.id] = Signal(title, WATCHED)
     dropped = list(Title.objects.filter(kind=kind, id__in=DroppedSeries.objects.filter(user=user).values('title')))
     progress = progress_by_series(user, [title.id for title in dropped], today)
     for title in dropped:
@@ -121,8 +99,7 @@ def signals(user, kind, today):
             # Only a title on one of my lists (watched, To Watch or dropped) counts: stars on a title I never watched
             # or listed say nothing about my taste (my decision on review of card #123).
             continue
-        stars = f'{rating.stars} star{"" if rating.stars == 1 else "s"}'
-        by_title[rating.title_id] = Signal(rating.title, STAR_WEIGHTS[rating.stars], stars)
+        by_title[rating.title_id] = Signal(rating.title, STAR_WEIGHTS[rating.stars])
     return list(by_title.values())
 
 
@@ -137,25 +114,24 @@ def profile(taste):
 
 
 def ranked(taste, candidates):
-    """The candidates that match the taste (a list of signals), best first, as [(title, score, reason)].
+    """The candidates that match the taste (a list of signals), best first, as [(title, score)].
 
     A candidate scores, for each signal, the points they share times the signal's weight. It is kept only when the
-    score is above zero **and** it has a real link (`REAL_LINKS`) with a title the account likes. Its reason is the
-    liked title with a real link that added the most, with what they share. On a tie the lower TMDB number goes first,
-    so the order never depends on anything else (and never on popularity).
+    score is above zero **and** it has a real link (`REAL_LINKS`) with a title the account likes (a signal above
+    zero). On a tie the lower TMDB number goes first, so the order never depends on anything else (and never on
+    popularity).
     """
     taste = [(signal, traits(signal.title)) for signal in taste if signal.weight]
     found = []
     for candidate in candidates:
         its_traits = traits(candidate)
-        score, best, best_part, best_shared = 0, None, 0, set()
+        score, linked = 0, False
         for signal, signal_traits in taste:
             shared = signal_traits & its_traits
-            part = signal.weight * similarity(signal_traits, its_traits)
-            score += part
-            if part > best_part and any(name in REAL_LINKS for name, _ in shared):
-                best, best_part, best_shared = signal, part, shared
-        if score > 0 and best is not None:
-            found.append((candidate, score, best.reason(best_shared)))
+            score += signal.weight * similarity(signal_traits, its_traits)
+            if signal.weight > 0 and any(name in REAL_LINKS for name, _ in shared):
+                linked = True
+        if score > 0 and linked:
+            found.append((candidate, score))
     found.sort(key=lambda row: (-row[1], row[0].tmdb_id))
     return found

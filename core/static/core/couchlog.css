@@ -1076,20 +1076,6 @@ button.corner-button.on-list:is(:hover, :focus-visible) {
   letter-spacing: 0.06em;
 }
 
-/* Why a suggestion on Search is there ("Because you gave Dark 5 stars"): up to two lines, cut with "..." after that,
-   and always two lines high, so the suggested tiles stay the same size. */
-.tile .tile-reason {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  white-space: normal;
-  line-height: 1.4;
-  min-height: 2.8em;
-  margin-top: 0.15rem;
-  color: var(--pico-muted-color);
-}
-
 .suggestions-note {
   color: var(--pico-muted-color);
   font-size: 0.9rem;

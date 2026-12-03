@@ -34,8 +34,6 @@ TOP_TRAITS = {'genre': 3, 'keyword': 5, 'person': 3}
 FEW_SIGNALS = 'Rate a few titles to make these yours.'
 NOT_FOUND_YET = 'Suggestions from your own taste are worked out once a day: they will be here after the next update.'
 
-POPULAR_REASON = {'before': 'Popular in your genres', 'name': '', 'after': ''}
-TRENDING_REASON = {'before': 'Trending this week', 'name': '', 'after': ''}
 
 
 def _watched_or_on_list(user, kind):
@@ -71,34 +69,34 @@ def _left_out(user, kind):
     )
 
 
-def _tile(title, reason):
-    """A saved title shaped like a search result, with the reason it is suggested."""
+def _tile(title):
+    """A saved title shaped like a search result."""
     keys = ('kind', 'tmdb_id', 'title', 'year', 'poster_url')
-    return {**{key: getattr(title, key) for key in keys}, 'reason': reason}
+    return {key: getattr(title, key) for key in keys}
 
 
 def _popular(user, kind, taken):
     """The popular titles of this kind in the account's top genres, then (when fewer than 10, or it has no genres yet)
-    this week's trending titles, each with its reason. None whose id is in `taken`, and `taken` gets their ids.
+    this week's trending titles. None whose id is in `taken`, and `taken` gets their ids.
     Raises `tmdb.TmdbError`."""
     found = []
 
-    def take(candidates, reason):
+    def take(candidates):
         for candidate in candidates:
             if candidate['tmdb_id'] not in taken:
-                found.append({**candidate, 'reason': reason})
+                found.append(candidate)
                 taken.add(candidate['tmdb_id'])
 
     genre_ids = top_genres(user, kind)
     if genre_ids:
-        take(tmdb.discover(kind, genre_ids), POPULAR_REASON)
+        take(tmdb.discover(kind, genre_ids))
     if len(found) < HOW_MANY:
-        take(tmdb.trending(kind), TRENDING_REASON)
+        take(tmdb.trending(kind))
     return found
 
 
 def suggest(user, kind, today):
-    """The titles of this kind for this account, shaped like search results, each with its `reason`, as
+    """The titles of this kind for this account, shaped like search results, as
     `(shown, spares, note)`. Raises `tmdb.TmdbError` when the popular titles are all there is and TMDB fails.
 
     With enough signals (`MIN_SIGNALS`), the account's candidates scored against its taste come first (`today`, the
@@ -117,8 +115,8 @@ def suggest(user, kind, today):
     if not candidates.exists():
         return *_shown_and_spares(_popular(user, kind, taken)), NOT_FOUND_YET
     mine = []
-    for title, _score, reason in taste.ranked(signals, candidates.exclude(tmdb_id__in=taken)):
-        mine.append(_tile(title, reason))
+    for title, _score in taste.ranked(signals, candidates.exclude(tmdb_id__in=taken)):
+        mine.append(_tile(title))
         taken.add(title.tmdb_id)
     try:
         popular = _popular(user, kind, taken)

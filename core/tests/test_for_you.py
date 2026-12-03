@@ -234,10 +234,8 @@ def test_the_score_counts_what_a_candidate_shares_with_my_titles(db):
     # Director 3, one actor 1.5, one keyword 1, one genre 1, the 1990s 0.5. The country is not compared.
     assert taste.similarity(taste.traits(mine), taste.traits(candidate)) == 7
     assert taste.similarity(taste.traits(mine), taste.traits(stranger)) == 0
-    loved = taste.Signal(mine, 3, '5 stars')
-    # Up to three shared things are named, the people first.
-    reason = {'before': 'Made-up 100, Made-up 301 and Made-up 200, like', 'name': 'Saved movie 1', 'after': '(5 stars)'}
-    assert taste.ranked([loved], [stranger, candidate]) == [(candidate, 21, reason)]
+    loved = taste.Signal(mine, 3)
+    assert taste.ranked([loved], [stranger, candidate]) == [(candidate, 21)]
     # Disliked, the same title pushes the candidate out: only a score above zero is kept.
     assert taste.ranked([taste.Signal(mine, -3)], [candidate]) == []
 
@@ -246,7 +244,7 @@ def test_a_genre_or_a_decade_alone_is_not_enough(db):
     mine = saved('movie', 1, genres=[DRAMA, COMEDY], keywords=[200], year='1994')
     same_genres = saved('movie', 2, genres=[DRAMA, COMEDY], year='1999')
     a_theme_too = saved('movie', 3, genres=[DRAMA], keywords=[200])
-    liked = taste.Signal(mine, 3, '5 stars')
+    liked = taste.Signal(mine, 3)
 
     # Two genres and the decade score 2.5, but nothing real links them. The theme does.
     assert [title for title, *_ in taste.ranked([liked], [same_genres, a_theme_too])] == [a_theme_too]
@@ -269,35 +267,26 @@ def test_where_a_title_came_from_is_not_a_theme(db):
     a_dragon = saved('series', 3)
     a_dragon.keywords = [{'id': 12554, 'name': 'dragon'}]
     a_dragon.save()
-    liked = taste.Signal(mine, 3, '5 stars')
+    liked = taste.Signal(mine, 3)
 
     # Sharing only where they came from (and a genre) is no real link; a dragon is.
     assert taste.traits(only_origin) == {('genre', DRAMA)}
-    ranked = taste.ranked([liked], [only_origin, a_dragon])
-    assert [title for title, *_ in ranked] == [a_dragon]
-    assert ranked[0][2]['before'] == 'Dragon, like'
+    assert [title for title, *_ in taste.ranked([liked], [only_origin, a_dragon])] == [a_dragon]
 
 
-def test_the_reason_names_what_is_shared(db):
-    mine = saved('series', 1, genres=[DRAMA], keywords=[200], year='2011')
-    mine.keywords = [{'id': 200, 'name': 'dragon'}, {'id': 201, 'name': 'kingdom'}]
-    mine.title = 'Game of Thrones'
-    mine.save()
-    candidate = saved('series', 2, genres=[DRAMA], keywords=[200, 201], year='2015')
-    one_theme = saved('series', 3, keywords=[201])
-    liked = taste.Signal(mine, 3, '5 stars')
+def test_a_real_link_must_be_with_a_title_i_like(db):
+    hated = saved('movie', 1, makers=[100])
+    liked = saved('movie', 2, genres=[DRAMA])
+    candidate = saved('movie', 3, genres=[DRAMA], makers=[100])
 
-    reasons = {title.tmdb_id: reason for title, _, reason in taste.ranked([liked], [candidate, one_theme])}
-
-    assert reasons[2] == {'before': 'Dragon, kingdom and Made-up 18, like', 'name': 'Game of Thrones', 'after': '(5 stars)'}
-    assert reasons[3]['before'] == 'Kingdom, like'
-    assert taste.shared_words(mine, {('genre', DRAMA), ('decade', 2010)}) == 'Made-up 18 and the 2010s'
+    # The director is shared with a film I disliked, and the genre with one I like: no real link with a liked title.
+    assert taste.ranked([taste.Signal(hated, -0.1), taste.Signal(liked, 3)], [candidate]) == []
 
 
 # The page.
 
 
-def test_my_candidates_are_shown_best_first_with_the_reason(logged_in_client, user, respx_mock):
+def test_my_candidates_are_shown_best_first(logged_in_client, user, respx_mock):
     five_dramas(user)
     nolan = saved('movie', 6, makers=[100])
     watch(user, nolan)
@@ -317,9 +306,6 @@ def test_my_candidates_are_shown_best_first_with_the_reason(logged_in_client, us
     # only the genre in common: no real link.
     assert shown(page, 'movie') == [51, 50, 60]
     assert 'Movies for you' in page
-    assert 'Made-up 100, like <em>Saved movie 6</em> (5 stars)' in page
-    assert 'Made-up 200 and Made-up 18, like <em>Saved movie 1</em> (watched)' in page
-    assert 'Popular in your genres' in page
     assert FEW_SIGNALS not in page
     # No series at all: that block is empty, so it has no heading, as before.
     assert 'Series for you' not in page
@@ -338,7 +324,6 @@ def test_five_for_me_then_five_popular_and_the_rest_are_spares(logged_in_client,
 
     # All of mine tie: the lower TMDB number first. Then five popular ones.
     assert shown(page, 'movie') == [*range(50, 55), *range(70, 75)]
-    assert page.count('Popular in your genres') == 11  # five shown, six spares
     # The spares: the rest of mine first, then the rest of the popular ones.
     assert spares(page, 'movie') == [*range(55, 63), *range(75, 81)]
 
@@ -465,8 +450,6 @@ def test_a_new_account_gets_the_popular_suggestions_and_a_note(logged_in_client,
     assert 'Suggested movies' in page
     assert 'Movies for you' not in page
     assert page.count(FEW_SIGNALS) == 1  # the series block has no tiles, so no note either
-    assert 'Popular in your genres' in page
-    assert 'Trending this week' in page
 
 
 def test_before_the_first_daily_update_the_note_says_so(logged_in_client, user, respx_mock):
@@ -704,14 +687,9 @@ def test_a_suggestion_added_to_to_watch_leaves_and_comes_back_when_removed(user,
 # In a real browser.
 
 
-def test_on_a_phone_each_tile_says_why_and_the_tiles_stay_the_same_size(live_server, page, user, respx_mock):
+def test_on_a_phone_the_tiles_stay_the_same_size_with_no_why_line(live_server, page, user, respx_mock):
     five_dramas(user)
-    loved = saved('movie', 6, makers=[100])
-    loved.title = 'A film with a rather long name to make the reason wrap'
-    loved.save()
-    watch(user, loved)
-    rate(user, loved, 5)
-    candidates(user, alike('movie', 50, makers=[100]), *[alike('movie', number) for number in range(51, 60)])
+    candidates(user, *[alike('movie', number) for number in range(50, 60)])
     no_series(respx_mock)
     respx_mock.get(DISCOVER_MOVIE).respond(json={'results': [{'id': 70, 'title': 'Popular 70'}, {'id': 71, 'title': 'Popular 71'}]})
     respx_mock.get(TRENDING_MOVIE).respond(json={'results': []})
@@ -725,13 +703,9 @@ def test_on_a_phone_each_tile_says_why_and_the_tiles_stay_the_same_size(live_ser
 
     expect(page.get_by_role('heading', name='Movies for you')).to_be_visible()
     expect(page.locator('.suggestions .tile')).to_have_count(10)
-    reasons = page.locator('.suggestions .tile-reason')
-    expect(reasons.first).to_contain_text('Made-up 100, like A film with a rather long name')
-    expect(reasons.nth(1)).to_have_text('Made-up 200 and Made-up 18, like Saved movie 1 (watched)')
-    expect(reasons.nth(8)).to_have_text('Popular in your genres')
-    # The long reason is cut at two lines, and every tile is as high as the others.
+    # No line saying why (my decision on review): a tile is the poster, the name and the year, like a search result.
+    expect(page.get_by_text('like Saved movie')).to_have_count(0)
+    expect(page.get_by_text('Popular in your genres')).to_have_count(0)
     heights = {round(box['height']) for box in (tile.bounding_box() for tile in page.locator('.suggestions .tile').all())}
     assert len(heights) == 1
-    line = float(reasons.first.evaluate('element => parseFloat(getComputedStyle(element).lineHeight)'))
-    assert reasons.first.bounding_box()['height'] <= 2 * line + 1
     assert page.evaluate('document.documentElement.scrollWidth') <= 360
