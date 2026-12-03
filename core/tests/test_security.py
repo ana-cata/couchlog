@@ -68,6 +68,7 @@ READS = {
     'to_watch_removed': '/to-watch/removed/?kind=series',
     'title': '/movie/501/',
     'where_to_watch': '/movie/501/where-to-watch/',
+    'mood_quiz': '/mood/',
 }
 
 # Addresses that change data. Each needs a login, a POST and the form code. The profile page is also a page that
@@ -83,6 +84,9 @@ CHANGES = {
     'to_watch_undo': '/to-watch/undo/',
     'suggestions_show_others': '/search/suggestions/show-others/',
     'suggestions_show_others_undo': '/search/suggestions/show-others/undo/',
+    # The mood quiz's answers save nothing, but its + puts a title on To Watch.
+    'mood_answer': '/mood/answer/',
+    'mood_add': '/mood/add/',
     'rating_save': '/rating/save/',
     'tag_create': '/tags/create/',
     'tag_rename': '/tags/rename/',
@@ -127,6 +131,12 @@ def logged_in(account, **options):
     client = Client(**options)
     client.force_login(account)
     return client
+
+
+@pytest.fixture(autouse=True)
+def no_new_titles_in_the_mood_quiz(monkeypatch):
+    # The mood quiz looks for new titles on TMDB. Nothing here is about that, so it finds none.
+    monkeypatch.setattr('core.mood._found_new', lambda user, kind, points, shown: iter(()))
 
 
 @pytest.fixture
@@ -188,6 +198,9 @@ def form_aimed_at(other, name):
         'to_watch_undo': {'kind': 'movie', 'tmdb_id': 502},
         'suggestions_show_others': {'kind': 'movie', 'tmdb_id': 501},
         'suggestions_show_others_undo': {'kind': 'movie'},
+        # The film on the other account's list, answered as if it were a card of mine.
+        'mood_answer': {'kind': 'movie', 'card': 503, 'answer': 'yes', 'answers': '501:yes'},
+        'mood_add': {'kind': 'movie', 'card': 503, 'answers': ''},
         'rating_save': {**film, 'stars': '1', 'note': 'Written by someone else'},
         'tag_create': {**film, 'name': 'Secret tag'},
         'tag_rename': {'tag_id': other.tag.id, 'name': 'Renamed by someone else'},
@@ -354,7 +367,10 @@ def test_what_is_typed_in_search_is_shown_as_plain_text(respx_mock):
 
 
 @pytest.mark.parametrize('evil', [EVIL, '//evil.example/stolen', '/\\evil.example', 'https:evil.example'])
-@pytest.mark.parametrize('name', sorted(set(CHANGES) - {'profile', 'logout', 'to_watch_collect'}))
+# The mood quiz's buttons never go anywhere else: they answer with the quiz itself (core/views.py, `_mood_step`).
+@pytest.mark.parametrize(
+    'name', sorted(set(CHANGES) - {'profile', 'logout', 'to_watch_collect', 'mood_answer', 'mood_add'})
+)
 def test_a_button_never_sends_me_to_another_website(other, name, evil):
     # The other account presses its own buttons here, so each one really does its work.
     response = logged_in(other).post(CHANGES[name], {**form_aimed_at(other, name), 'next': evil})

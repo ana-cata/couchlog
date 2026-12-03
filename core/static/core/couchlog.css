@@ -1523,3 +1523,103 @@ select.fit {
 .filters-note {
   font-size: 0.9rem;
 }
+
+/* The mood quiz, "What to watch now" (card #140). One card at a time, made for the phone: the poster takes about
+   two-fifths of the screen's height and the summary is cut to 3 lines, so the card and its four buttons fit without
+   scrolling. The card follows the finger (mood.js): touch-action none keeps the page from scrolling under it. */
+.mood-card {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  text-align: center;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  transition: transform 0.2s ease;
+}
+
+/* While the finger holds it, the card moves with it at once (no slow-down). */
+.mood-card.moving {
+  transition: none;
+  cursor: grabbing;
+}
+
+.mood-poster {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto 0.75rem;
+}
+
+.mood-poster .poster {
+  width: auto;
+  height: 40dvh;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.mood-poster .no-poster {
+  width: calc(40dvh * 2 / 3);
+}
+
+/* The + (a new title) or the ✓ (from my list) at the top of the poster, like the round button on Search's tiles.
+   Two classes, so it wins over Pico's full-width buttons in a form. */
+.mood-poster .mood-corner {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 2rem;
+  min-width: 2rem;
+  height: 2rem;
+  margin: 0;
+}
+
+.mood-card h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.mood-card small {
+  color: var(--pico-muted-color);
+}
+
+.mood-overview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+/* The four answers in one row, also on a phone. */
+.mood-answers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+
+.mood-answers button {
+  margin: 0;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.85rem;
+}
+
+.mood-start {
+  display: flex;
+  gap: 1rem;
+}
+
+.mood-start button {
+  flex: 1;
+}
+
+.mood-note {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+/* The way into the quiz on Home. */
+.mood-way-in {
+  margin-bottom: 1.5rem;
+}

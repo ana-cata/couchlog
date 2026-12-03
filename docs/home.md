@@ -3,6 +3,7 @@
 ## What it does
 
 - **Home** (`/`, the Couchlog name in the header) shows **News** (what comes out in the next days) above **Up Next**.
+- **What should I watch?** at the top is the way into the mood quiz, **What to watch now** (see [Mood quiz](mood-quiz.md)).
 
 **News**
 - **A banner** (TMDB's wide picture) for each series or film that comes out soon, with only the days left on it: "today", "tomorrow" or "in 3 days". There is no other text on the page: the title is only the picture's hidden description for screen readers. A banner opens the title's page.
@@ -43,7 +44,7 @@
 
 | Address | What | Needs login |
 |---|---|---|
-| `/` | Home: the News banners and the Up Next cards | Yes |
+| `/` | Home: the "What should I watch?" button, the News banners and the Up Next cards | Yes |
 | `/watched/episode/add/` | The check button of a card (POST only). Sends `episode_id`, `up_next` and `next` (the same address as the series page's circle; `up_next` tells it the button is on Home) | Yes |
 
 **Nothing is stored for Up Next or for the bars.** Both are worked out from your watches and the saved episodes each time the page is built, so un-marking an episode changes them by itself and there is no undo of their own. No table changed for this feature.

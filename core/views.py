@@ -21,7 +21,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.views.decorators.vary import vary_on_headers
 
-from . import releases, tmdb, tvmaze
+from . import mood, releases, tmdb, tvmaze
 from .cloudflare_access import LOGOUT_ADDRESS, on_cloudflare_address
 from .demo import (
     DEMO_FULL,
@@ -70,7 +70,7 @@ from .models import (
 from .releases import news, refresh_movie, refresh_upcoming, upcoming
 from .suggestions import UNDO_SHOWN_FOR, show_others, suggest, undo_show_others
 from .time_spent import describe, genre_chart, minutes_by_genre, minutes_watched
-from .title_line import title_line
+from .title_line import length, title_line
 from .where_to_watch import country_of
 
 # How old our saved episodes may get before opening a series page asks TMDB again.
@@ -219,6 +219,71 @@ def suggestions_show_others_undo(request):
     block = _suggestion_block(kind, lambda: suggest(request.user, kind, _today(request)))
     problem = '' if undone else 'It is too late to undo that. Those suggestions come back later, at the end of the line.'
     return _answer_block(request, block, problem)
+
+
+def mood_quiz(request):
+    """The mood quiz, "What to watch now" (card #140): the start, "Movie or series?". The cards and the results are
+    the answers to its buttons (`mood_answer`, `mood_add`)."""
+    return render(request, 'core/mood.html', {})
+
+
+@require_POST
+@never_cache
+def mood_answer(request):
+    """One answer of the mood quiz (or the start, or "Done"): the next card, or the results. Nothing is saved."""
+    return _mood_step(request, request.POST.get('answer', ''))
+
+
+@require_POST
+@never_cache
+@counts_as_change
+def mood_add(request):
+    """+ on a new card of the mood quiz: the title goes on To Watch (the only thing the quiz saves), and it counts as
+    the strongest yes. Taken off again from the results, or from the list, like any title on To Watch."""
+    return _mood_step(request, 'add')
+
+
+def _mood_step(request, answer):
+    """The quiz page after one answer. The answers so far come back from the page (`answers`), with the card that was
+    just answered (`card`): only a saved title of the chosen kind counts. "done", or no card left, shows the results.
+
+    Without htmx, the same page is drawn whole; with it, htmx takes only the quiz part from it."""
+    kind = _posted_kind(request)
+    answers = mood.parse(request.POST.get('answers'))
+    card = request.POST.get('card', '')
+    context = {'kind': kind}
+    if card.isdigit() and answer in mood.ANSWERS and int(card) not in dict(answers):
+        title = Title.objects.filter(kind=kind, tmdb_id=int(card)).first()
+        if title is not None:
+            answers.append((title.tmdb_id, answer))
+            if answer == 'add':
+                _put_on_list(request.user, title)
+                context['added'] = title
+                # Like the To Watch button: a series' episodes take seconds, so with htmx the page asks for them
+                # right after (`to_watch_collect`); a movie's dates are one quick call.
+                if title.kind == 'series' and request.headers.get('HX-Request'):
+                    context['collect'] = title
+                else:
+                    _collect_dates(title)
+    answered = mood.answered_titles(kind, answers)
+    context['answers'] = mood.as_text([(title.tmdb_id, given) for title, given in answered])
+    if answer != 'done':
+        context['card'], context['is_new'], context['problem'] = mood.next_card(request.user, kind, answered)
+    if not context.get('card'):
+        context['ideas'], problem = mood.new_ideas(request.user, kind, answered)
+        context['problem'] = problem or context.get('problem', '')
+        context['results'] = True
+    if context.get('card'):
+        context['card_line'] = _card_line(context['card'])
+    return render(request, 'core/mood.html', context)
+
+
+def _card_line(title):
+    """The line under a quiz card's name: the year and the length, like '2010 · 2h 28min' or '2019 · 30 min episodes'."""
+    parts = [title.year or 'Year unknown']
+    if title.runtime:
+        parts.append(f'{length(title.runtime)} episodes' if title.kind == 'series' else length(title.runtime))
+    return ' · '.join(parts)
 
 
 def title(request, kind, tmdb_id):
@@ -634,6 +699,17 @@ def _collect_dates(title):
         pass
 
 
+def _put_on_list(user, title):
+    """Put a title on the account's To Watch list. Returns False when it was already there (then nothing changes)."""
+    item, created = ToWatchItem.objects.get_or_create(user=user, title=title)
+    if item.removed_at:
+        # Adding a title again after removing it puts it back as newly added.
+        item.removed_at, item.added_at, item.removed_by_watch = None, timezone.now(), None
+        item.save(update_fields=['removed_at', 'added_at', 'removed_by_watch'])
+        return True
+    return created
+
+
 @require_POST
 @counts_as_change
 def to_watch_add(request):
@@ -647,12 +723,7 @@ def to_watch_add(request):
     except tmdb.TmdbError as problem:
         return _answer(request, kind, tmdb_id, False, str(problem), ok=False)
 
-    item, created = ToWatchItem.objects.get_or_create(user=request.user, title=title)
-    if item.removed_at:
-        # Adding a title again after removing it puts it back as newly added.
-        item.removed_at, item.added_at, item.removed_by_watch = None, timezone.now(), None
-        item.save(update_fields=['removed_at', 'added_at', 'removed_by_watch'])
-    elif not created:
+    if not _put_on_list(request.user, title):
         return _answer(request, kind, tmdb_id, True, f'“{title.title}” is already on your To Watch list.')
 
     # A movie's dates are one quick call, so they are collected now. A series needs a call per season, which can take
