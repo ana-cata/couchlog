@@ -326,16 +326,44 @@ def test_my_candidates_are_shown_best_first_with_the_reason(logged_in_client, us
     assert 'Suggested series' not in page
 
 
-def test_ten_for_me_ask_nothing_of_tmdb_and_the_rest_are_spares(logged_in_client, user, respx_mock):
+def test_eight_for_me_then_two_popular_and_the_rest_are_spares(logged_in_client, user, respx_mock):
     five_dramas(user)
     candidates(user, *[alike('movie', number) for number in range(50, 63)])
-    no_series(respx_mock)  # the movies' discover and trending lists are not set up: asking them would fail the test
+    no_series(respx_mock)
+    # Popular in my genres. Film 50 is mine already, so it is not repeated. Twelve are enough: trending is not asked.
+    popular = [{'id': number, 'title': f'Popular {number}'} for number in (50, *range(70, 81))]
+    respx_mock.get(DISCOVER_MOVIE).respond(json={'results': popular})
 
     page = get_suggestions(logged_in_client)
 
-    # All tie: the lower TMDB number first.
+    # All of mine tie: the lower TMDB number first. Then two popular ones.
+    assert shown(page, 'movie') == [*range(50, 58), 70, 71]
+    assert page.count('Popular in your genres') == 11  # two shown, nine spares
+    # The spares: the rest of mine first, then the rest of the popular ones.
+    assert spares(page, 'movie') == [*range(58, 63), *range(72, 81)]
+
+
+def test_tmdb_failing_gives_ten_of_mine(logged_in_client, user, respx_mock):
+    five_dramas(user)
+    candidates(user, *[alike('movie', number) for number in range(50, 63)])
+    no_series(respx_mock)
+    respx_mock.get(DISCOVER_MOVIE).respond(500)
+
+    page = get_suggestions(logged_in_client)
+
     assert shown(page, 'movie') == list(range(50, 60))
     assert spares(page, 'movie') == [60, 61, 62]
+    assert 'TMDB answered' not in page
+
+
+def test_with_one_popular_title_nine_are_mine(logged_in_client, user, respx_mock):
+    five_dramas(user)
+    candidates(user, *[alike('movie', number) for number in range(50, 63)])
+    no_series(respx_mock)
+    respx_mock.get(DISCOVER_MOVIE).respond(json={'results': [{'id': 70, 'title': 'Popular'}]})
+    respx_mock.get(TRENDING_MOVIE).respond(json={'results': []})
+
+    assert shown(get_suggestions(logged_in_client), 'movie') == [*range(50, 59), 70]
 
 
 def test_a_rating_moves_similar_titles_up_or_down(logged_in_client, user, respx_mock):
@@ -685,6 +713,8 @@ def test_on_a_phone_each_tile_says_why_and_the_tiles_stay_the_same_size(live_ser
     rate(user, loved, 5)
     candidates(user, alike('movie', 50, makers=[100]), *[alike('movie', number) for number in range(51, 60)])
     no_series(respx_mock)
+    respx_mock.get(DISCOVER_MOVIE).respond(json={'results': [{'id': 70, 'title': 'Popular 70'}, {'id': 71, 'title': 'Popular 71'}]})
+    respx_mock.get(TRENDING_MOVIE).respond(json={'results': []})
     page.route('https://image.tmdb.org/**', lambda route: route.abort())
     page.set_viewport_size({'width': 360, 'height': 800})
     page.goto(live_server.url)
@@ -698,6 +728,7 @@ def test_on_a_phone_each_tile_says_why_and_the_tiles_stay_the_same_size(live_ser
     reasons = page.locator('.suggestions .tile-reason')
     expect(reasons.first).to_contain_text('Made-up 100, like A film with a rather long name')
     expect(reasons.nth(1)).to_have_text('Made-up 200 and Made-up 18, like Saved movie 1 (watched)')
+    expect(reasons.nth(8)).to_have_text('Popular in your genres')
     # The long reason is cut at two lines, and every tile is as high as the others.
     heights = {round(box['height']) for box in (tile.bounding_box() for tile in page.locator('.suggestions .tile').all())}
     assert len(heights) == 1
