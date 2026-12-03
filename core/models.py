@@ -272,6 +272,32 @@ class Candidate(models.Model):
         return f'{self.user}: {self.title} (candidate)'
 
 
+class SentAway(models.Model):
+    """A suggestion one account sent to the end of its line with ↻ "Show others" on Search (card #139).
+
+    Only TMDB's number is kept, not a `Title`: the popular suggestions are never saved. A title with a row comes after
+    every title without one, and those with a row come in the order they were sent away (core/suggestions.py), so the
+    line still works after the daily task finds new candidates. Sending a title away again moves its time forward and
+    keeps the old one in `before`, which is what Undo puts back.
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=6, choices=Title.Kind)
+    tmdb_id = models.PositiveIntegerField()
+    # Every title of one press has the same time, so Undo finds them all.
+    sent_away_at = models.DateTimeField(default=timezone.now)
+    # The time it was sent away the time before, or empty when this was the first: Undo puts it back.
+    before = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(fields=['user', 'kind', 'tmdb_id'], name='one_sent_away_row_per_title'),
+        )
+
+    def __str__(self):
+        return f'{self.user}: {self.kind} {self.tmdb_id} sent away at {self.sent_away_at:%Y-%m-%d %H:%M}'
+
+
 TAG_NAME_MAX_LENGTH = 30
 
 
