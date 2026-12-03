@@ -139,7 +139,7 @@ def test_a_command_that_fails_does_not_stop_the_next_one(db, sleeps, monkeypatch
     assert ran == ['first', 'second'] * 3
 
 
-def test_the_backup_runs_every_day_after_the_refresh_and_a_failed_one_is_tried_again(db, sleeps, monkeypatch):
+def test_the_backup_runs_every_day_after_the_refreshes_and_a_failed_one_is_tried_again(db, sleeps, monkeypatch):
     ran = []
 
     def fake(name, **kwargs):
@@ -151,7 +151,8 @@ def test_the_backup_runs_every_day_after_the_refresh_and_a_failed_one_is_tried_a
 
     out, err = run()
 
-    assert ran == ['refresh_calendar', 'backup_db'] * 3
+    # The For you candidates are found after the calendar refresh, which fills in the series' episodes first.
+    assert ran == ['refresh_calendar', 'refresh_suggestions', 'backup_db'] * 3
     assert '2026-11-09 10:00 UTC backup_db failed: made-up R2 problem. It runs again in 24 hours.' in err
     assert '2026-11-10 10:00 UTC Finished backup_db.' in out
 
@@ -179,7 +180,7 @@ def test_it_waits_for_the_migrations_before_the_first_refresh(db, clock, monkeyp
     out, _ = run()
 
     assert waits ==[run_daily.MIGRATIONS_CHECK_EVERY, run_daily.MIGRATIONS_CHECK_EVERY, run_daily.A_DAY]
-    assert ran == ['refresh_calendar', 'backup_db']
+    assert ran == ['refresh_calendar', 'refresh_suggestions', 'backup_db']
     assert out.count('Waiting for the app to apply the migrations.') == 1
 
 

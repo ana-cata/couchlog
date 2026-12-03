@@ -1,4 +1,5 @@
 {# The suggested movies and series under an empty search box. `blocks` has, for movies and for series, a heading and either tiles or an error. #}
+{# `note` says why a block is not "for you" yet (too few ratings, or the daily update has not run). Each tile says why it is there. #}
 <div class="suggestions">
   {% for block in blocks %}
     {% if block.error %}
@@ -6,6 +7,7 @@
       <p role="alert">{{ block.error }}</p>
     {% elif block.tiles %}
       <h2>{{ block.heading }}</h2>
+      {% if block.note %}<p class="suggestions-note">{{ block.note }}</p>{% endif %}
       <ul class="results">
         {% for tile in block.tiles %}
           {% include 'core/_tile.html' with live=True %}

@@ -147,12 +147,20 @@ def search_suggestions(request):
     """The suggested movies and series under an empty search box (htmx loads this after the page, so a slow TMDB never
     holds up the box). Movies and series are asked separately: if TMDB fails for one, the other still shows."""
     blocks = []
-    for kind, heading in (('movie', 'Suggested movies'), ('series', 'Suggested series')):
-        block = {'heading': heading, 'tiles': [], 'spares': [], 'error': ''}
+    today = _today(request)
+    for kind, for_you, popular in (
+        ('movie', 'Movies for you', 'Suggested movies'),
+        ('series', 'Series for you', 'Suggested series'),
+    ):
+        block = {'heading': popular, 'tiles': [], 'spares': [], 'note': '', 'error': ''}
         try:
-            block['tiles'], block['spares'] = suggest(request.user, kind)
+            block['tiles'], block['spares'], block['note'] = suggest(request.user, kind, today)
         except tmdb.TmdbError as problem:
             block['error'] = str(problem)
+        else:
+            # With no note, the list is from the account's own taste (topped up with popular titles when short).
+            if not block['note']:
+                block['heading'] = for_you
         blocks.append(block)
     # `next` is where a button without htmx would come back to. The tiles are only ever on this page with htmx.
     return render(request, 'core/_suggestions.html', {'blocks': blocks, 'next': reverse('search')})

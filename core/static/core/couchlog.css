@@ -1076,6 +1076,11 @@ button.corner-button.on-list:is(:hover, :focus-visible) {
   letter-spacing: 0.06em;
 }
 
+.suggestions-note {
+  color: var(--pico-muted-color);
+  font-size: 0.9rem;
+}
+
 /* The pop-up offering to rate right after watching ("How was it?"). The form keeps the width it has in the rating box. */
 .rate-offer form {
   max-width: 20rem;
