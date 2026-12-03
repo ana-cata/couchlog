@@ -63,6 +63,9 @@ def similarity(traits_a, traits_b):
 def signals(user, kind, today):
     """The account's titles of this kind that say something about its taste, each with its weight.
 
+    Only the titles on one of the account's lists count: watched (at least one watch), on To Watch, or dropped. Stars
+    on any other title are left out.
+
     One signal per title, from the strongest thing the account did with it: its stars (`STAR_WEIGHTS`), else dropping
     it (`DROPPED_AT_THE_START` with nothing watched, up to `DROPPED_AT_THE_END` with every aired episode watched, by
     `today`, the account's own day), else watching it, else having it on To Watch. A note without stars says nothing.
@@ -83,6 +86,10 @@ def signals(user, kind, today):
         by_title[title.id] = Signal(title, weight)
     rated = Rating.objects.filter(user=user, title__kind=kind, stars__isnull=False).select_related('title')
     for rating in rated:
+        if rating.title_id not in by_title:
+            # Only a title on one of my lists (watched, To Watch or dropped) counts: stars on a title I never watched
+            # or listed say nothing about my taste (my decision on review of card #123).
+            continue
         stars = f'{rating.stars} star{"" if rating.stars == 1 else "s"}'
         by_title[rating.title_id] = Signal(rating.title, STAR_WEIGHTS[rating.stars], 'Because you gave', stars)
     return list(by_title.values())

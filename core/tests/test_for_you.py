@@ -155,20 +155,39 @@ def test_what_i_did_with_a_title_gives_its_weight(user, other):
     loved = saved('movie', 3)
     watch(user, loved)
     rate(user, loved, 5)
-    rate(user, saved('movie', 4), 1)
-    rate(user, saved('movie', 5), 3)
+    hated = saved('movie', 4)
+    watch(user, hated)
+    rate(user, hated, 1)
+    so_so = saved('movie', 5)
+    ToWatchItem.objects.create(user=user, title=so_so)
+    rate(user, so_so, 3)
     noted = saved('movie', 6)
     watch(user, noted)
     Rating.objects.create(user=user, title=noted, note='Only a note, no stars.')
-    # These say nothing: taken off To Watch by hand, another account's watch, a series (another kind).
-    ToWatchItem.objects.create(user=user, title=saved('movie', 7), removed_at=timezone.now())
+    # These say nothing: taken off To Watch by hand (even rated), another account's watch, a series (another kind).
+    taken_off = saved('movie', 7)
+    ToWatchItem.objects.create(user=user, title=taken_off, removed_at=timezone.now())
+    rate(user, taken_off, 5)
     watch(other, saved('movie', 8))
     watch(user, saved('series', 9))
 
     weights = {signal.title.tmdb_id: signal.weight for signal in taste.signals(user, 'movie', TODAY)}
 
-    # A rating wins over a watch; a note without stars does not.
+    # A rating wins over a watch or To Watch; a note without stars does not.
     assert weights == {1: 0.5, 2: 1, 3: 3, 4: -3, 5: 0, 6: 1}
+
+
+def test_stars_on_a_title_on_none_of_my_lists_do_not_count(user):
+    # Rated, but never watched, never on To Watch and never dropped (like a series rated by mistake).
+    rate(user, saved('series', 1, genres=[DRAMA]), 5)
+    rate(user, saved('movie', 2, genres=[DRAMA]), 1)
+    dropped = saved('series', 3)
+    DroppedSeries.objects.create(user=user, title=dropped)
+    rate(user, dropped, 4)
+
+    # A dropped series is on my Dropped list, so its stars count (they win over dropping).
+    assert {signal.title.tmdb_id: signal.weight for signal in taste.signals(user, 'series', TODAY)} == {3: 2}
+    assert taste.signals(user, 'movie', TODAY) == []
 
 
 def dropped_after(user, tmdb_id, watched_of_ten):
@@ -333,6 +352,7 @@ def test_another_accounts_data_never_counts(logged_in_client, user, other, respx
     candidates(user, a_drama)
     # The other account loves Nolan and has its own candidates: neither reaches my list.
     nolan = saved('movie', 6, makers=[100])
+    watch(other, nolan)
     rate(other, nolan, 5)
     candidates(other, by_nolan)
     no_series(respx_mock)
