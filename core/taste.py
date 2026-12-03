@@ -6,7 +6,8 @@ quiz can reuse it. Popularity is never part of it.
 - A **signal** is one of the account's titles with a weight: what the account did with it says how much it liked it
   (`signals`). Rated high counts for, rated low against, dropped early against.
 - A title's **traits** are what it is made of: its genres, keywords (TMDB's themes), director or creator, main actors
-  and decade (`traits`). Some count more than others (`TRAIT_POINTS`). The country does not count (my decision).
+  and decade (`traits`). Some count more than others (`TRAIT_POINTS`). The country does not count, and neither do
+  keywords about where a title came from, like "based on novel or book" (`is_a_theme`; my decisions).
 - A candidate's **score** adds up, for each signal, the points of the traits they share times the signal's weight. It is
   only suggested with a **real link** to a title the account likes: a shared director, creator, actor or theme
   (`REAL_LINKS`); a genre or a decade alone is not enough. The liked title with a real link that added the most is the
@@ -24,6 +25,18 @@ TRAIT_POINTS = {'maker': 3, 'cast': 1.5, 'keyword': 1, 'genre': 1, 'decade': 0.5
 REAL_LINKS = ('maker', 'cast', 'keyword')
 # How many shared things the reason names at most.
 REASON_WORDS = 3
+# TMDB keywords that say where a title came from or how it was made, not what it is about. They are not compared
+# (my decision on review): any keyword starting with "based on " (novel or book, comic, true story...) and these.
+NOT_A_THEME = {
+    'sequel', 'prequel', 'remake', 'reboot', 'spin off', 'live action remake', 'woman director',
+    'duringcreditsstinger', 'aftercreditsstinger',
+}
+
+
+def is_a_theme(keyword):
+    """Whether a TMDB keyword ({'id', 'name'}) says what a title is about, so it is compared."""
+    name = (keyword.get('name') or '').strip().lower()
+    return not name.startswith('based on ') and name not in NOT_A_THEME
 
 # How much each thing the account did counts. A rating wins over the rest, then dropping, then watching, then To Watch.
 STAR_WEIGHTS = {5: 3, 4: 2, 3: 0, 2: -2, 1: -3}
@@ -65,7 +78,7 @@ def traits(title):
     """What a title is made of, as a set of pairs like ('genre', 18), ('maker', 1223786) or ('decade', 1990). Movies
     and series are compared only with their own kind, so TMDB's numbers never mix."""
     found = {('genre', genre['id']) for genre in title.genres}
-    found |= {('keyword', keyword['id']) for keyword in title.keywords}
+    found |= {('keyword', keyword['id']) for keyword in title.keywords if is_a_theme(keyword)}
     found |= {('maker', person['id']) for person in title.makers}
     found |= {('cast', person['id']) for person in title.cast}
     if title.year[:3].isdigit():

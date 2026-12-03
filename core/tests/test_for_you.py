@@ -252,6 +252,32 @@ def test_a_genre_or_a_decade_alone_is_not_enough(db):
     assert [title for title, *_ in taste.ranked([liked], [same_genres, a_theme_too])] == [a_theme_too]
 
 
+def test_where_a_title_came_from_is_not_a_theme(db):
+    origin = [
+        {'id': 818, 'name': 'based on novel or book'},
+        {'id': 9717, 'name': 'based on comic'},
+        {'id': 9663, 'name': 'sequel'},
+        {'id': 179431, 'name': 'duringcreditsstinger'},
+        {'id': 179430, 'name': 'aftercreditsstinger'},
+    ]
+    mine = saved('series', 1, genres=[DRAMA])
+    mine.keywords = [*origin, {'id': 12554, 'name': 'dragon'}]
+    mine.save()
+    only_origin = saved('series', 2, genres=[DRAMA])
+    only_origin.keywords = origin
+    only_origin.save()
+    a_dragon = saved('series', 3)
+    a_dragon.keywords = [{'id': 12554, 'name': 'dragon'}]
+    a_dragon.save()
+    liked = taste.Signal(mine, 3, '5 stars')
+
+    # Sharing only where they came from (and a genre) is no real link; a dragon is.
+    assert taste.traits(only_origin) == {('genre', DRAMA)}
+    ranked = taste.ranked([liked], [only_origin, a_dragon])
+    assert [title for title, *_ in ranked] == [a_dragon]
+    assert ranked[0][2]['before'] == 'Dragon, like'
+
+
 def test_the_reason_names_what_is_shared(db):
     mine = saved('series', 1, genres=[DRAMA], keywords=[200], year='2011')
     mine.keywords = [{'id': 200, 'name': 'dragon'}, {'id': 201, 'name': 'kingdom'}]
