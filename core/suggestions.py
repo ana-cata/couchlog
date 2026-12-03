@@ -8,15 +8,28 @@ a new rating or a dropped series changes the order at once, and TMDB is not aske
 **Popular** titles are what an account with too few signals gets, and what tops up a For you list shorter than 10: the
 most popular titles in its most-watched genres, then TMDB's trending list. Each tile says why it is there.
 
-What is left over is kept as spares, to replace a suggestion once it is added. Nothing here changes the account's data.
+What is left over is kept as spares, to replace a suggestion once it is added. Showing the suggestions changes nothing.
+
+**Show others** (card #139): ↻ sends the titles on screen to the end of the line (`show_others`, a `SentAway` row
+each), and Undo puts them back (`undo_show_others`).
 """
 
+from datetime import timedelta
+
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Max, Q
 from django.utils import timezone
 
 from . import taste, tmdb
-from .models import Candidate, DroppedSeries, Rating, Title, ToWatchItem, Watch
+from .models import (
+    Candidate,
+    DroppedSeries,
+    Rating,
+    SentAway,
+    Title,
+    ToWatchItem,
+    Watch,
+)
 
 # How many titles are suggested for movies, and as many for series.
 HOW_MANY = 10
@@ -30,6 +43,12 @@ TOP_GENRES = 3
 MIN_SIGNALS = 5
 # How many of the account's best traits the daily task asks TMDB about, one list per kind of trait.
 TOP_TRAITS = {'genre': 3, 'keyword': 5, 'person': 3}
+
+# How long the Undo of ↻ "Show others" shows on the page (my decision on card #139: 2 seconds), and how long after a
+# press the server still accepts it: a little longer, so a press in the last moment is not refused because the request
+# took a moment to arrive.
+UNDO_SHOWN_FOR = 2
+UNDO_ACCEPTED = timedelta(seconds=5)
 
 FEW_SIGNALS = 'Rate a few titles to make these yours.'
 NOT_FOUND_YET = 'Suggestions from your own taste are worked out once a day: they will be here after the next update.'
@@ -95,25 +114,23 @@ def _popular(user, kind, taken):
     return found
 
 
-def suggest(user, kind, today):
-    """The titles of this kind for this account, shaped like search results, as
-    `(shown, spares, note)`. Raises `tmdb.TmdbError` when the popular titles are all there is and TMDB fails.
+def _lines(user, kind, today):
+    """The account's two lines of this kind, before anything sent away goes to the back, as `(mine, popular, note)`:
+    its For you titles best first and the popular ones. Raises `tmdb.TmdbError` when the popular titles are all there
+    is and TMDB fails.
 
-    With enough signals (`MIN_SIGNALS`), the account's candidates scored against its taste come first (`today`, the
-    account's own day, is for how far a dropped series was watched): 5 of them, then 5 popular titles
-    (`POPULAR_PER_TEN`), or more of one when the other runs short. If TMDB fails, the For you titles
-    fill the 10. The spares are the rest of its own, then the rest of the popular ones. With too few signals, or no
-    candidates yet, only popular titles, and `note` says why. `shown` is up to 10 titles; `spares` is the rest, which
-    the page keeps out of sight to replace a suggestion once it is added. A title is suggested once, and never when it
-    is left out (see `_left_out`).
+    With enough signals (`MIN_SIGNALS`), `mine` is the account's candidates scored against its taste (`today`, the
+    account's own day, is for how far a dropped series was watched). If TMDB fails then, `popular` is empty. With too
+    few signals, or no candidates yet, `mine` is empty and `note` says why. A title is in one line only, and never
+    when it is left out (see `_left_out`).
     """
     taken = _left_out(user, kind)
     signals = taste.signals(user, kind, today)
     if len(signals) < MIN_SIGNALS:
-        return *_shown_and_spares(_popular(user, kind, taken)), FEW_SIGNALS
+        return [], _popular(user, kind, taken), FEW_SIGNALS
     candidates = Title.objects.filter(kind=kind, candidate__user=user)
     if not candidates.exists():
-        return *_shown_and_spares(_popular(user, kind, taken)), NOT_FOUND_YET
+        return [], _popular(user, kind, taken), NOT_FOUND_YET
     mine = []
     for title, _score in taste.ranked(signals, candidates.exclude(tmdb_id__in=taken)):
         mine.append(_tile(title))
@@ -124,16 +141,81 @@ def suggest(user, kind, today):
         if not mine:
             raise
         popular = []
-    # 5 of mine, then 5 popular. Fewer popular: more of mine. Fewer of mine: more popular.
+    return mine, popular, ''
+
+
+def _to_the_back(line, sent_away):
+    """The line with the titles sent away (`sent_away`, TMDB's number → when) at the end: first those never sent away,
+    in their own order, then the others, the one sent away longest ago first. So once every title was sent away, the
+    first ones sent away come first again: the line starts again from the top."""
+    kept = [tile for tile in line if tile['tmdb_id'] not in sent_away]
+    # `sorted` keeps the line's own order for titles sent away together.
+    back = sorted((tile for tile in line if tile['tmdb_id'] in sent_away), key=lambda tile: sent_away[tile['tmdb_id']])
+    return kept + back
+
+
+def _shown_and_spares(user, kind, mine, popular):
+    """What the page shows (up to 10 titles) and the spares it keeps out of sight to replace a suggestion once it is
+    added. Each line has its titles sent away moved to its end first, so ↻ moves both lines on and each press still
+    shows 5 of mine and 5 popular (my decision on card #139).
+
+    5 of mine, then 5 popular (`POPULAR_PER_TEN`), or more of one when the other runs short. The spares are the rest
+    of mine, then the rest of the popular ones."""
+    sent_away = dict(SentAway.objects.filter(user=user, kind=kind).values_list('tmdb_id', 'sent_away_at'))
+    mine, popular = _to_the_back(mine, sent_away), _to_the_back(popular, sent_away)
     how_many_mine = max(HOW_MANY - POPULAR_PER_TEN, HOW_MANY - len(popular))
     shown = mine[:how_many_mine]
     used = HOW_MANY - len(shown)
     shown += popular[:used]
-    return shown, mine[how_many_mine:] + popular[used:], ''
+    return shown, mine[how_many_mine:] + popular[used:]
 
 
-def _shown_and_spares(found):
-    return found[:HOW_MANY], found[HOW_MANY:]
+def suggest(user, kind, today):
+    """The titles of this kind for this account, shaped like search results, as `(shown, spares, note)` (see `_lines`
+    and `_shown_and_spares`). Raises `tmdb.TmdbError` when the popular titles are all there is and TMDB fails."""
+    mine, popular, note = _lines(user, kind, today)
+    return *_shown_and_spares(user, kind, mine, popular), note
+
+
+def show_others(user, kind, today, on_screen):
+    """↻ "Show others": send the titles on screen to the end of the account's line of this kind, and return what the
+    page shows now, like `suggest`, with how many titles were sent away. Raises `tmdb.TmdbError` like `suggest`, and
+    then nothing is sent away.
+
+    `on_screen` is TMDB's numbers of the tiles on the page (which may include spares that replaced added titles). Only
+    those in the account's own line count, at most 10, so a made-up number is never saved. With none given (the form
+    without htmx), the titles the page would show now are sent away."""
+    mine, popular, note = _lines(user, kind, today)
+    in_line = {tile['tmdb_id'] for tile in mine + popular}
+    if not on_screen:
+        on_screen = [tile['tmdb_id'] for tile in _shown_and_spares(user, kind, mine, popular)[0]]
+    sending = list(dict.fromkeys(number for number in on_screen if number in in_line))[:HOW_MANY]
+    now = timezone.now()
+    with transaction.atomic():
+        for number in sending:
+            row, created = SentAway.objects.get_or_create(
+                user=user, kind=kind, tmdb_id=number, defaults={'sent_away_at': now}
+            )
+            if not created:
+                row.before, row.sent_away_at = row.sent_away_at, now
+                row.save(update_fields=['before', 'sent_away_at'])
+    return *_shown_and_spares(user, kind, mine, popular), note, len(sending)
+
+
+def undo_show_others(user, kind):
+    """Undo the account's last ↻ press of this kind: its titles go back to where they were in the line. Only within
+    `UNDO_ACCEPTED` of the press. Returns whether anything was undone."""
+    last = SentAway.objects.filter(user=user, kind=kind).aggregate(last=Max('sent_away_at'))['last']
+    if last is None or last < timezone.now() - UNDO_ACCEPTED:
+        return False
+    with transaction.atomic():
+        for row in SentAway.objects.filter(user=user, kind=kind, sent_away_at=last):
+            if row.before is None:
+                row.delete()
+            else:
+                row.sent_away_at, row.before = row.before, None
+                row.save(update_fields=['sent_away_at', 'before'])
+    return True
 
 
 # The daily part: TMDB is asked here, and only here.

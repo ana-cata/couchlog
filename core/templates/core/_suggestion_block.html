@@ -1,0 +1,51 @@
+{# One block of suggestions (movies or series): a heading with ↻ "Show others", and either tiles or an error. #}
+{# `note` says why a block is not "for you" yet (too few ratings, or the daily update has not run). ↻ and its Undo #}
+{# answer with this block again, and htmx puts it in the place of the old one, so the other block does not change. #}
+<div class="suggestion-block" id="suggestions-{{ block.kind }}">
+  {% if block.error %}
+    <h2>{{ block.heading }}</h2>
+    <p role="alert">{{ block.error }}</p>
+  {% elif block.tiles %}
+    <div class="suggestions-heading">
+      <h2>{{ block.heading }}</h2>
+      {# htmx also sends TMDB's numbers of the tiles on screen (hx-include), which may be spares that replaced added #}
+      {# titles. The spares in the <template> are not part of the page, so they are not sent. Without htmx the form #}
+      {# sends none, and the server sends away what it shows now. #}
+      <form method="post" action="{% url 'suggestions_show_others' %}"
+            hx-post="{% url 'suggestions_show_others' %}" hx-target="closest .suggestion-block" hx-swap="outerHTML"
+            hx-include="#suggestions-{{ block.kind }} > ul > li input[name=tmdb_id]" hx-disabled-elt="find button">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="{{ block.kind }}">
+        <button type="submit" class="show-others" title="Show others">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="visually-hidden">Show others</span>
+        </button>
+      </form>
+      {% if block.undo %}
+        {# Right after ↻ only. It goes by itself after a moment (couchlog.css). #}
+        <form method="post" action="{% url 'suggestions_show_others_undo' %}" class="show-others-undo" style="animation-delay: {{ undo_seconds }}s"
+              hx-post="{% url 'suggestions_show_others_undo' %}" hx-target="closest .suggestion-block" hx-swap="outerHTML" hx-disabled-elt="find button">
+          {% csrf_token %}
+          <input type="hidden" name="kind" value="{{ block.kind }}">
+          <button type="submit" class="outline secondary">Undo</button>
+        </form>
+      {% endif %}
+    </div>
+    {% if block.problem %}<p role="alert">{{ block.problem }}</p>{% endif %}
+    {% if block.note %}<p class="suggestions-note">{{ block.note }}</p>{% endif %}
+    <ul class="results">
+      {% for tile in block.tiles %}
+        {% include 'core/_tile.html' with live=True %}
+      {% endfor %}
+      {# The spares are not shown (a template is never drawn, and its pictures are not loaded). When a title is #}
+      {# added, suggestions.js puts the next spare in the place of its tile. #}
+      {% if block.spares %}
+        <template>
+          {% for tile in block.spares %}
+            {% include 'core/_tile.html' with live=True %}
+          {% endfor %}
+        </template>
+      {% endif %}
+    </ul>
+  {% endif %}
+</div>

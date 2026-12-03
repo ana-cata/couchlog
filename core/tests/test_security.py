@@ -27,6 +27,7 @@ from core.models import (
     Profile,
     Rating,
     RemovedSeries,
+    SentAway,
     Tag,
     Title,
     TitleTag,
@@ -80,6 +81,8 @@ CHANGES = {
     'to_watch_collect': '/to-watch/collect/',
     'to_watch_remove': '/to-watch/remove/',
     'to_watch_undo': '/to-watch/undo/',
+    'suggestions_show_others': '/search/suggestions/show-others/',
+    'suggestions_show_others_undo': '/search/suggestions/show-others/undo/',
     'rating_save': '/rating/save/',
     'tag_create': '/tags/create/',
     'tag_rename': '/tags/rename/',
@@ -154,6 +157,8 @@ def other(db):
     # A tag on the film.
     tag = Tag.objects.create(user=account, name='Secret tag')
     TitleTag.objects.create(tag=tag, title=film)
+    # A suggestion sent away with ↻ a moment ago, so its Undo is still possible.
+    SentAway.objects.create(user=account, kind='movie', tmdb_id=701, sent_away_at=NOW - datetime.timedelta(seconds=1))
 
     account.film_watch, account.second_episode, account.tag = watch, second, tag
     return account
@@ -161,7 +166,7 @@ def other(db):
 
 def everything_of(account):
     """All of an account's own rows, as they are now."""
-    tables = (Profile, Watch, ToWatchItem, DroppedSeries, RemovedSeries, Rating, Tag)
+    tables = (Profile, Watch, ToWatchItem, DroppedSeries, RemovedSeries, Rating, Tag, SentAway)
     rows = {table.__name__: list(table.objects.filter(user=account).order_by('id').values()) for table in tables}
     rows['TitleTag'] = list(TitleTag.objects.filter(tag__user=account).order_by('id').values())
     return rows
@@ -181,6 +186,8 @@ def form_aimed_at(other, name):
         'to_watch_collect': {'kind': 'movie', 'tmdb_id': 503},
         'to_watch_remove': {'kind': 'movie', 'tmdb_id': 503},
         'to_watch_undo': {'kind': 'movie', 'tmdb_id': 502},
+        'suggestions_show_others': {'kind': 'movie', 'tmdb_id': 501},
+        'suggestions_show_others_undo': {'kind': 'movie'},
         'rating_save': {**film, 'stars': '1', 'note': 'Written by someone else'},
         'tag_create': {**film, 'name': 'Secret tag'},
         'tag_rename': {'tag_id': other.tag.id, 'name': 'Renamed by someone else'},

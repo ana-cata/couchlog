@@ -1081,6 +1081,57 @@ button.corner-button.on-list:is(:hover, :focus-visible) {
   font-size: 0.9rem;
 }
 
+/* A suggestion block's heading, with ↻ "Show others" right after it and, just after a press, Undo. */
+.suggestions-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: var(--pico-typography-spacing-vertical);
+}
+
+.suggestions-heading h2 {
+  margin: 0;
+}
+
+.suggestions-heading form {
+  margin: 0;
+}
+
+/* ↻ is an icon like the share icon: small and softened, hot pink under the mouse. Its padding makes it easy to press. */
+.suggestions-heading .show-others {
+  display: inline-flex;
+  width: auto;
+  margin: 0;
+  padding: 0.4rem;
+  border: none;
+  background: none;
+  color: var(--pico-muted-color);
+}
+
+.suggestions-heading .show-others:is(:hover, :focus-visible) {
+  color: var(--couch-pink);
+}
+
+.suggestions-heading .show-others-undo button {
+  width: auto;
+  margin: 0;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+/* The Undo after ↻ goes by itself: hidden (and out of reach of the keyboard and screen readers) once its time is over.
+   The time is the delay the page gives it (UNDO_SHOWN_FOR in core/suggestions.py). */
+.show-others-undo {
+  animation: show-others-undo-over 0s forwards;
+}
+
+@keyframes show-others-undo-over {
+  to {
+    visibility: hidden;
+  }
+}
+
 /* The pop-up offering to rate right after watching ("How was it?"). The form keeps the width it has in the rating box. */
 .rate-offer form {
   max-width: 20rem;

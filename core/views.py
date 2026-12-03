@@ -68,7 +68,7 @@ from .models import (
     Watch,
 )
 from .releases import news, refresh_movie, refresh_upcoming, upcoming
-from .suggestions import suggest
+from .suggestions import UNDO_SHOWN_FOR, show_others, suggest, undo_show_others
 from .time_spent import describe, genre_chart, minutes_by_genre, minutes_watched
 from .title_line import title_line
 from .where_to_watch import country_of
@@ -141,29 +141,84 @@ def search(request):
     return render(request, template, context)
 
 
+# The headings of the suggestion blocks: from the account's own taste, or popular titles (with a note saying why).
+SUGGESTION_HEADINGS = {'movie': ('Movies for you', 'Suggested movies'), 'series': ('Series for you', 'Suggested series')}
+
+
+def _suggestion_block(kind, work_out):
+    """One block of suggestions (movies or series) for `_suggestion_block.html`. `work_out` gives `(shown, spares,
+    note)`; if TMDB fails, the block has the message instead."""
+    for_you, popular = SUGGESTION_HEADINGS[kind]
+    block = {'kind': kind, 'heading': popular, 'tiles': [], 'spares': [], 'note': '', 'error': ''}
+    try:
+        block['tiles'], block['spares'], block['note'] = work_out()
+    except tmdb.TmdbError as problem:
+        block['error'] = str(problem)
+    else:
+        # With no note, the list is from the account's own taste (topped up with popular titles when short).
+        if not block['note']:
+            block['heading'] = for_you
+    return block
+
+
 # Not cached, so the list is picked again each time (a title just added to To Watch is then left out).
 @never_cache
 def search_suggestions(request):
     """The suggested movies and series under an empty search box (htmx loads this after the page, so a slow TMDB never
     holds up the box). Movies and series are asked separately: if TMDB fails for one, the other still shows."""
-    blocks = []
     today = _today(request)
-    for kind, for_you, popular in (
-        ('movie', 'Movies for you', 'Suggested movies'),
-        ('series', 'Series for you', 'Suggested series'),
-    ):
-        block = {'heading': popular, 'tiles': [], 'spares': [], 'note': '', 'error': ''}
-        try:
-            block['tiles'], block['spares'], block['note'] = suggest(request.user, kind, today)
-        except tmdb.TmdbError as problem:
-            block['error'] = str(problem)
-        else:
-            # With no note, the list is from the account's own taste (topped up with popular titles when short).
-            if not block['note']:
-                block['heading'] = for_you
-        blocks.append(block)
+    blocks = [_suggestion_block(kind, lambda kind=kind: suggest(request.user, kind, today)) for kind in ('movie', 'series')]
     # `next` is where a button without htmx would come back to. The tiles are only ever on this page with htmx.
     return render(request, 'core/_suggestions.html', {'blocks': blocks, 'next': reverse('search')})
+
+
+def _posted_kind(request):
+    kind = request.POST.get('kind')
+    if kind not in SECTION_OF_KIND:
+        raise BadRequest
+    return kind
+
+
+def _answer_block(request, block, problem=''):
+    """Reply to ↻ or its Undo: with htmx, the block again (only that block changes); without, back to Search."""
+    if request.headers.get('HX-Request'):
+        block['problem'] = problem
+        context = {'block': block, 'next': reverse('search'), 'undo_seconds': UNDO_SHOWN_FOR}
+        return render(request, 'core/_suggestion_block.html', context)
+    if problem or block['error']:
+        messages.error(request, problem or block['error'])
+    return redirect('search')
+
+
+@require_POST
+@never_cache
+def suggestions_show_others(request):
+    """↻ "Show others": the titles on screen go to the end of the line, and the block shows the next ones. htmx sends
+    TMDB's numbers of the tiles on screen as `tmdb_id`; the form without htmx sends none (see `show_others`)."""
+    kind = _posted_kind(request)
+    on_screen = [int(number) for number in request.POST.getlist('tmdb_id') if number.isdigit()]
+    sent = []
+
+    def work_out():
+        *result, how_many = show_others(request.user, kind, _today(request), on_screen)
+        sent.append(how_many)
+        return result
+
+    block = _suggestion_block(kind, work_out)
+    # Undo is only offered when something was sent away by this press.
+    block['undo'] = bool(sent and sent[0])
+    return _answer_block(request, block)
+
+
+@require_POST
+@never_cache
+def suggestions_show_others_undo(request):
+    """Undo of ↻: the titles of the last press come back, so the block shows what it showed before."""
+    kind = _posted_kind(request)
+    undone = undo_show_others(request.user, kind)
+    block = _suggestion_block(kind, lambda: suggest(request.user, kind, _today(request)))
+    problem = '' if undone else 'It is too late to undo that. Those suggestions come back later, at the end of the line.'
+    return _answer_block(request, block, problem)
 
 
 def title(request, kind, tmdb_id):

@@ -20,15 +20,9 @@ document.addEventListener('htmx:afterSettle', function (event) {
   }
 
   // A list with nothing left shows no heading either, like one that never had suggestions, and no note (the line
-  // between the heading and the list, such as "Rate a few titles to make these yours.").
+  // between the heading and the list, such as "Rate a few titles to make these yours.") and no ↻ button: the whole
+  // block is emptied.
   if (!list.querySelector(':scope > li')) {
-    var before = list.previousElementSibling;
-    while (before && before.tagName !== 'H2') {
-      var above = before.previousElementSibling;
-      before.remove();
-      before = above;
-    }
-    if (before) before.remove();
-    list.remove();
+    list.closest('.suggestion-block').replaceChildren();
   }
 });
