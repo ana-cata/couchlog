@@ -136,7 +136,7 @@ def logged_in(account, **options):
 @pytest.fixture(autouse=True)
 def no_new_titles_in_the_mood_quiz(monkeypatch):
     # The mood quiz looks for new titles on TMDB. Nothing here is about that, so it finds none.
-    monkeypatch.setattr('core.mood._found_new', lambda user, kind, points, shown: iter(()))
+    monkeypatch.setattr('core.mood._found_new', lambda user, kind, points, shown, turn=0: iter(()))
 
 
 @pytest.fixture

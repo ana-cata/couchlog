@@ -9,8 +9,9 @@ and adds one: the length (short or long).
 - **The mood** gives each answer's points (`ANSWERS`) to every trait of its card (`mood`). A title's **score** adds up
   the mood's points of its traits, each times what that kind of trait counts (`TRAIT_POINTS`, from For you).
 - **The next card** (`next_card`) is a title from my To Watch list with the best score, or now and then the one the
-  quiz knows least about. Some cards are **new titles** from TMDB, found by the traits with the most points
-  (`is_new_turn`). Movies and series never mix.
+  quiz knows least about. Some cards are **new titles** from TMDB (`is_new_turn`), taken in turn from three lists:
+  popular titles that fit the mood, the best rated that fit it, and what is trending this week (`_found_new`). Movies
+  and series never mix.
 - **The results** (`new_ideas`) are new titles only (my decision): never titles that were on my lists.
 """
 
@@ -27,7 +28,7 @@ TRAIT_POINTS = {**taste.TRAIT_POINTS, 'length': 1}
 TRY_SOMETHING_ELSE_EVERY = 5
 # How many new ideas the results show.
 NEW_IDEAS = 5
-# How many of the mood's best traits are tried, one TMDB list each, before TMDB's trending list.
+# How many of the mood's best traits are looked for on TMDB (a popular and a best-rated list each).
 TRAITS_TRIED = 3
 # More answers than this are not read: nobody swipes that much, and the form stays small.
 MAX_ANSWERS = 300
@@ -119,31 +120,65 @@ def _best_traits(points, kind):
     return [{filters[name]: str(number)} for _, name, number in liked[:TRAITS_TRIED]]
 
 
-def _found_new(user, kind, points, shown):
-    """New titles from TMDB, as TMDB's search results, for the traits with the most points (best rated first), then
-    TMDB's trending list. A title watched, on To Watch, dropped or rated, or already shown, is left out. One TMDB list
-    at a time, only as far as needed: this gives them one by one. Raises `tmdb.TmdbError`."""
+def _found_new(user, kind, points, shown, turn=0):
+    """New titles from TMDB, as TMDB's search results, taken in turn from three lists (one title from each, then again):
+
+    1. **popular:** the most popular titles with the traits with the most points, then the most popular of all;
+    2. **best rated:** the best rated titles with those traits;
+    3. **trending:** what is trending on TMDB this week.
+
+    `turn` says which list gives the first title (the number of new titles already shown, so the cards take turns too).
+    Before anything has points, only "popular of all" and "trending" have titles. A list that runs out is skipped. A
+    title watched, on To Watch, dropped or rated, or already shown, is left out. Each TMDB list is asked only when
+    needed: this gives the titles one by one. Raises `tmdb.TmdbError`."""
     taken = suggestions._left_out(user, kind) | set(shown)
+    best = _best_traits(points, kind)
 
-    def lists():
-        # Each list is asked only when the ones before it had nothing left.
-        for query in _best_traits(points, kind):
-            yield tmdb.discover_rated(kind, query)
-        yield tmdb.trending(kind)
+    def popular():
+        for query in [*best, {}]:
+            yield from tmdb.discover_popular(kind, query)
 
-    for found in lists():
-        for result in found:
-            if result['tmdb_id'] not in taken:
-                taken.add(result['tmdb_id'])
-                yield result
+    def rated():
+        for query in best:
+            yield from tmdb.discover_rated(kind, query)
+
+    def trending():
+        yield from tmdb.trending(kind)
+
+    lists = [popular(), rated(), trending()]
+    first = turn % len(lists)
+    lists = lists[first:] + lists[:first]
+    while lists:
+        for found in list(lists):
+            for result in found:
+                if result['tmdb_id'] not in taken:
+                    taken.add(result['tmdb_id'])
+                    yield result
+                    break
+            else:
+                # This list has nothing left.
+                lists.remove(found)
 
 
-def new_card(user, kind, points, shown):
-    """The next new title, saved with its details (design rule 6), or None when TMDB has none left. Raises
-    `tmdb.TmdbError`."""
-    for result in _found_new(user, kind, points, shown):
+def new_card(user, kind, points, shown, turn=0):
+    """The next new title, saved with its details (design rule 6), or None when TMDB has none left. `turn` is the
+    number of new titles already shown (see `_found_new`). Raises `tmdb.TmdbError`."""
+    for result in _found_new(user, kind, points, shown, turn):
         return suggestions._saved_with_details(kind, result)
     return None
+
+
+def _on_list(user, kind):
+    """TMDB's numbers of the titles of this kind on the account's To Watch list."""
+    return set(
+        ToWatchItem.objects.filter(user=user, removed_at=None, title__kind=kind).values_list('title__tmdb_id', flat=True)
+    )
+
+
+def _shown_new(answered, on_list):
+    """The answered titles that were new cards: a card from my list is still on it; a new card is not, unless it was
+    added with + in the quiz."""
+    return [title for title, answer in answered if answer == 'add' or title.tmdb_id not in on_list]
 
 
 def next_card(user, kind, answered):
@@ -159,7 +194,7 @@ def next_card(user, kind, answered):
     problem = ''
     if is_new_turn(len(answered) + 1) or not mine:
         try:
-            title = new_card(user, kind, points, shown)
+            title = new_card(user, kind, points, shown, len(_shown_new(answered, _on_list(user, kind))))
         except tmdb.TmdbError as error:
             title, problem = None, str(error)
         if title is not None:
@@ -182,15 +217,14 @@ def new_ideas(user, kind, answered):
 
     First the new titles shown in the quiz that were not answered "not now", with a score above zero, best first (a
     tie to the lower TMDB number). The ones added with + are among them, now on the list. Then, when there are fewer
-    than 5, new titles from TMDB by the mood's best traits that were not shown. Titles from my list never come."""
+    than 5, new titles from TMDB that were not shown, from the same three lists as the new cards (`_found_new`). Titles
+    from my list never come."""
     points = mood(answered)
-    on_list = set(
-        ToWatchItem.objects.filter(user=user, removed_at=None, title__kind=kind).values_list('title__tmdb_id', flat=True)
-    )
-    # A card from my list is still on it; a new card is not, unless it was added with + in the quiz.
+    on_list = _on_list(user, kind)
+    answers = {title.tmdb_id: answer for title, answer in answered}
     shown_new = [
-        title for title, answer in answered
-        if answer != 'no' and (answer == 'add' or title.tmdb_id not in on_list) and score(points, title) > 0
+        title for title in _shown_new(answered, on_list)
+        if answers[title.tmdb_id] != 'no' and score(points, title) > 0
     ]
     shown_new.sort(key=lambda title: (-score(points, title), title.tmdb_id))
     ideas = [_tile(title, on_list=title.tmdb_id in on_list) for title in shown_new[:NEW_IDEAS]]

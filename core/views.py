@@ -278,11 +278,19 @@ def _mood_step(request, answer):
     return render(request, 'core/mood.html', context)
 
 
+# How many genres a quiz card shows, in TMDB's order, so the line stays short on a phone.
+CARD_GENRES = 2
+
+
 def _card_line(title):
-    """The line under a quiz card's name: the year and the length, like '2010 · 2h 28min' or '2019 · 30 min episodes'."""
+    """The line under a quiz card's name: the year, the length and up to 2 genres, like '2010 · 2h 28min · Drama,
+    Thriller' or '2019 · 30 min episodes · Comedy'."""
     parts = [title.year or 'Year unknown']
     if title.runtime:
         parts.append(f'{length(title.runtime)} episodes' if title.kind == 'series' else length(title.runtime))
+    genres = [genre['name'] for genre in title.genres or [] if genre.get('name')][:CARD_GENRES]
+    if genres:
+        parts.append(', '.join(genres))
     return ' · '.join(parts)
 
 

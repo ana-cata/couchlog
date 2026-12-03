@@ -126,6 +126,15 @@ def discover_rated(kind, filters):
     return [_title_from(raw, kind) for raw in _get(path, query).get('results', [])]
 
 
+def discover_popular(kind, filters):
+    """Movies or series that match `filters` (TMDB's own, like {'with_genres': '18'}; empty for any), the most popular
+    first among those with enough votes (so not an unreleased title with no votes yet), first page only. Nothing is
+    saved."""
+    path = '/discover/movie' if kind == 'movie' else '/discover/tv'
+    query = {**filters, 'sort_by': 'popularity.desc', 'vote_count.gte': MIN_VOTES[kind]}
+    return [_title_from(raw, kind) for raw in _get(path, query).get('results', [])]
+
+
 def _named(items):
     return [{'id': item['id'], 'name': item.get('name') or ''} for item in items or [] if item.get('id')]
 

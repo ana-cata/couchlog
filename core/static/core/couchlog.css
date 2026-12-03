@@ -1620,6 +1620,12 @@ select.fit {
 }
 
 /* The way into the quiz on Home. */
+/* The way into the quiz on Home: a small button, not a full-size one. */
 .mood-way-in {
   margin-bottom: 1.5rem;
+}
+
+.mood-way-in [role="button"] {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
 }

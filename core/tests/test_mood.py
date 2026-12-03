@@ -223,15 +223,52 @@ def test_a_new_card_comes_from_tmdb_by_the_trait_with_the_most_points(user, resp
 
     card, is_new, problem = mood.next_card(user, 'movie', answered('movie', (one, 'yes'), (two, 'yes')))
 
-    # Card 3 is new. The theme has 2 points, more than either genre.
+    # Card 3 is the first new one, from the popular list. The theme has 2 points, more than either genre.
     assert (card.tmdb_id, is_new, problem) == (900, True, '')
     asked = discover.calls[0].request.url.params
     assert asked['with_keywords'] == str(THEME)
-    assert asked['sort_by'] == 'vote_average.desc'
+    assert asked['sort_by'] == 'popularity.desc'
+    # Only titles with enough votes, so not an unreleased one.
+    assert asked['vote_count.gte'] == '200'
     # It is saved in our own database with its details (design rule 6), and nobody's list changed.
     assert card.overview == 'What new 900 is about.'
     assert card.runtime == 95
     assert ToWatchItem.objects.count() == 3
+
+
+def test_new_titles_take_turns_popular_best_rated_and_trending(user, respx_mock):
+    liked = saved('movie', 1, genres=[DRAMA])
+
+    def discover(request):
+        # The popular list has 910 and 911, the best-rated one 920 and 921.
+        first = 910 if request.url.params['sort_by'] == 'popularity.desc' else 920
+        return httpx.Response(200, json={'results': [found('movie', first), found('movie', first + 1)]})
+
+    respx_mock.get(DISCOVER_MOVIE).mock(side_effect=discover)
+    respx_mock.get(TRENDING_MOVIE).respond(json={'results': [found('movie', 930)]})
+    points = mood.mood([(liked, 'yes')])
+
+    def in_order(turn):
+        return [result['tmdb_id'] for result in mood._found_new(user, 'movie', points, [1], turn)]
+
+    # One from each list in turn; a list that runs out (trending) is skipped. `turn` says which list starts.
+    assert in_order(0) == [910, 920, 930, 911, 921]
+    assert in_order(1) == [920, 930, 910, 921, 911]
+    assert in_order(2) == [930, 910, 920, 911, 921]
+
+
+def test_the_new_cards_take_turns_too(user, respx_mock):
+    one = listed(user, saved('movie', 1, genres=[DRAMA]))
+    listed(user, saved('movie', 2, genres=[DRAMA]))
+    earlier_new = saved('movie', 910, genres=[DRAMA])
+    respx_mock.get(DISCOVER_MOVIE).respond(json={'results': [found('movie', 920)]})
+    details_route(respx_mock, 'movie', {920: details('movie', 920, genres=[DRAMA])})
+
+    # Card 3 is new, and one new title (910, not on my list) was shown already: this one is from the best-rated list.
+    card, is_new, _ = mood.next_card(user, 'movie', answered('movie', (one, 'yes'), (earlier_new, 'yes')))
+
+    assert (card.tmdb_id, is_new) == (920, True)
+    assert respx_mock.calls[0].request.url.params['sort_by'] == 'vote_average.desc'
 
 
 def test_a_title_watched_listed_dropped_rated_or_shown_is_never_a_new_card(user, respx_mock):
@@ -285,7 +322,7 @@ def test_movies_and_series_never_mix(user):
 def test_another_accounts_list_is_never_used(user, respx_mock):
     other = account('other-user')
     listed(other, saved('movie', 1, genres=[DRAMA]))
-    respx_mock.get(TRENDING_MOVIE).respond(json={'results': [found('movie', 900)]})
+    respx_mock.get(DISCOVER_MOVIE).respond(json={'results': [found('movie', 900)]})
     details_route(respx_mock, 'movie', {900: details('movie', 900)})
 
     # My list is empty: the first card is a new title, never the other account's.
@@ -296,7 +333,9 @@ def test_another_accounts_list_is_never_used(user, respx_mock):
 
 
 def test_an_empty_list_still_works_with_new_titles_only(user, respx_mock):
-    respx_mock.get(TRENDING_MOVIE).respond(json={'results': [found('movie', 900), found('movie', 901)]})
+    # Nothing has points yet: the most popular of all, then the trending ones.
+    respx_mock.get(DISCOVER_MOVIE).respond(json={'results': [found('movie', 900)]})
+    respx_mock.get(TRENDING_MOVIE).respond(json={'results': [found('movie', 901)]})
     details_route(respx_mock, 'movie', {900: details('movie', 900), 901: details('movie', 901)})
 
     first, is_new, _ = mood.next_card(user, 'movie', [])
@@ -450,6 +489,18 @@ def test_a_made_up_card_counts_for_nothing(client_of, user, respx_mock):
     assert 'name="answers" value=""' in page
     assert 'Saved movie 1' in page
     assert ToWatchItem.objects.count() == 1
+
+
+def test_the_card_shows_the_year_the_length_and_up_to_2_genres():
+    from core.views import _card_line
+
+    film = Title(kind='movie', tmdb_id=1, title='Made-up', year='2010', runtime=148, genres=named(DRAMA, COMEDY, THEME))
+    series = Title(kind='series', tmdb_id=2, title='Made-up', year='2019', runtime=30, genres=named(COMEDY))
+    unknown = Title(kind='movie', tmdb_id=3, title='Made-up')
+
+    assert _card_line(film) == f'2010 · 2h 28min · Made-up {DRAMA}, Made-up {COMEDY}'
+    assert _card_line(series) == f'2019 · 30 min episodes · Made-up {COMEDY}'
+    assert _card_line(unknown) == 'Year unknown'
 
 
 def test_a_wrong_kind_is_refused(client_of):
