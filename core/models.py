@@ -65,6 +65,15 @@ class Title(models.Model):
     # turns each into a day in the account's own time zone when it is shown.
     cinema_at = models.DateTimeField(null=True, blank=True)
     streaming_at = models.DateTimeField(null=True, blank=True)
+    # What the "For you" suggestions compare titles by (core/taste.py), besides the genres and the year. Each list is
+    # TMDB's, like [{"id": 4565, "name": "dystopia"}]: `keywords` (TMDB's themes), `makers` (a movie's directors, a
+    # series' creators) and `cast` (the first 5 actors). `countries` are two-letter codes like ["US"]. All empty until
+    # `details_saved_at` is set: `refresh_suggestions` asks TMDB once per title, and never again.
+    keywords = models.JSONField(default=list, blank=True)
+    makers = models.JSONField(default=list, blank=True)
+    cast = models.JSONField(default=list, blank=True)
+    countries = models.JSONField(default=list, blank=True)
+    details_saved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = (
@@ -242,6 +251,26 @@ class Rating(models.Model):
 
     def __str__(self):
         return f'{self.user}: {self.title} ({self.stars or "no"} stars)'
+
+
+class Candidate(models.Model):
+    """A title the daily task found for one account's "For you" suggestions (`refresh_suggestions`).
+
+    It is worked out from the account's own data and replaced every day, so nothing here is the account's own data
+    and nothing needs an undo. The Search page scores these each time it opens (core/taste.py).
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    title = models.ForeignKey(Title, on_delete=models.CASCADE)
+    found_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(fields=['user', 'title'], name='one_candidate_per_title'),
+        )
+
+    def __str__(self):
+        return f'{self.user}: {self.title} (candidate)'
 
 
 TAG_NAME_MAX_LENGTH = 30

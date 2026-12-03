@@ -114,6 +114,51 @@ def discover(kind, genre_ids):
     return [_title_from(raw, kind) for raw in _get(path, query).get('results', [])]
 
 
+# The fewest votes a title needs on TMDB to be a "For you" candidate, so a title rated 10 by three people is not first.
+MIN_VOTES = {'movie': 200, 'series': 100}
+
+
+def discover_rated(kind, filters):
+    """Movies or series that match `filters` (TMDB's own, like {'with_keywords': '4565|9715'}), the best rated first
+    among those with enough votes, first page only. Never sorted by popularity. Nothing is saved."""
+    path = '/discover/movie' if kind == 'movie' else '/discover/tv'
+    query = {**filters, 'sort_by': 'vote_average.desc', 'vote_count.gte': MIN_VOTES[kind]}
+    return [_title_from(raw, kind) for raw in _get(path, query).get('results', [])]
+
+
+def _named(items):
+    return [{'id': item['id'], 'name': item.get('name') or ''} for item in items or [] if item.get('id')]
+
+
+# How many of a title's actors are kept: the first ones in TMDB's own order.
+MAIN_CAST = 5
+
+
+def get_details(kind, tmdb_id):
+    """One movie or series with what the "For you" suggestions compare: the fields of `get_title`, plus `keywords`,
+    `makers` (a movie's directors, a series' creators), `cast` (the first 5 actors) and `countries`. One call: the
+    keywords and the credits come with the title (`append_to_response`). Nothing is saved."""
+    path = f'/movie/{tmdb_id}' if kind == 'movie' else f'/tv/{tmdb_id}'
+    raw = _get(path, {'append_to_response': 'keywords,credits'})
+    credits = raw.get('credits') or {}
+    cast = sorted(credits.get('cast') or [], key=lambda person: person.get('order', 0))[:MAIN_CAST]
+    if kind == 'movie':
+        keywords = (raw.get('keywords') or {}).get('keywords')
+        makers = [person for person in credits.get('crew') or [] if person.get('job') == 'Director']
+        countries = [country.get('iso_3166_1') for country in raw.get('production_countries') or []]
+    else:
+        keywords = (raw.get('keywords') or {}).get('results')
+        makers = raw.get('created_by')
+        countries = raw.get('origin_country') or []
+    return {
+        **_title_from(raw, kind),
+        'keywords': _named(keywords),
+        'makers': _named(makers),
+        'cast': _named(cast),
+        'countries': [code for code in countries if code],
+    }
+
+
 def trending(kind):
     """The movies or series (`kind` is 'movie' or 'series') that are trending on TMDB this week, first page only.
     Nothing is saved."""

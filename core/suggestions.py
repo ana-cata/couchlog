@@ -1,19 +1,38 @@
 """The movies and series suggested on the Search page while the search box is empty.
 
-They are picked from what an account has watched or saved: its most-watched genres, asked from TMDB, with TMDB's
-trending list filling up what is missing. What is left over from those lists is kept as spares, to replace a suggestion
-once it is added. Nothing is saved, and nothing here changes any data.
+**For you** (card #123): the daily task (`find_candidates`, run by `refresh_suggestions`) asks TMDB for titles that
+share the account's favourite genres, themes and people, best rated first and never by popularity, and saves them as
+the account's candidates. When the page opens, `suggest` scores them against the account's taste (core/taste.py), so
+a new rating or a dropped series changes the order at once, and TMDB is not asked.
+
+**Popular** titles are what an account with too few signals gets, and what tops up a For you list shorter than 10: the
+most popular titles in its most-watched genres, then TMDB's trending list. Each tile says why it is there.
+
+What is left over is kept as spares, to replace a suggestion once it is added. Nothing here changes the account's data.
 """
 
+from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 
-from . import tmdb
-from .models import DroppedSeries, Title, ToWatchItem, Watch
+from . import taste, tmdb
+from .models import Candidate, DroppedSeries, Rating, Title, ToWatchItem, Watch
 
 # How many titles are suggested for movies, and as many for series.
 HOW_MANY = 10
-# How many of the account's genres the suggestions are picked from.
+# How many of the account's genres the popular suggestions are picked from.
 TOP_GENRES = 3
+# How many of the account's titles of one kind must say something about its taste (core/taste.py) before For you is
+# used. Fewer than that gives the popular suggestions, with a line asking for ratings.
+MIN_SIGNALS = 5
+# How many of the account's best traits the daily task asks TMDB about, one list per kind of trait.
+TOP_TRAITS = {'genre': 3, 'keyword': 5, 'person': 3}
+
+FEW_SIGNALS = 'Rate a few titles to make these yours.'
+NOT_FOUND_YET = 'Suggestions from your own taste are worked out once a day: they will be here after the next update.'
+
+POPULAR_REASON = {'before': 'Popular in your genres', 'name': '', 'after': ''}
+TRENDING_REASON = {'before': 'Trending this week', 'name': '', 'after': ''}
 
 
 def _watched_or_on_list(user, kind):
@@ -38,34 +57,154 @@ def top_genres(user, kind):
 
 
 def _left_out(user, kind):
-    """TMDB's ids of the titles of this kind that are never suggested: watched, on To Watch, or a dropped series."""
-    dropped = Title.objects.filter(kind=kind, id__in=DroppedSeries.objects.filter(user=user).values('title'))
+    """TMDB's ids of the titles of this kind that are never suggested: watched, on To Watch, a dropped series, or
+    rated (stars or a note)."""
+    mine = Q(id__in=DroppedSeries.objects.filter(user=user).values('title')) | Q(
+        id__in=Rating.objects.filter(user=user).values('title')
+    )
+    more = Title.objects.filter(mine, kind=kind)
     return set(_watched_or_on_list(user, kind).values_list('tmdb_id', flat=True)) | set(
-        dropped.values_list('tmdb_id', flat=True)
+        more.values_list('tmdb_id', flat=True)
     )
 
 
-def suggest(user, kind):
-    """The titles of this kind for this account, shaped like search results, as `(shown, spares)`.
-    Raises `tmdb.TmdbError`.
+def _tile(title, reason):
+    """A saved title shaped like a search result, with the reason it is suggested."""
+    keys = ('kind', 'tmdb_id', 'title', 'year', 'poster_url')
+    return {**{key: getattr(title, key) for key in keys}, 'reason': reason}
 
-    `shown` is up to 10 titles: first the popular titles in the account's top genres, then (when fewer than 10 are
-    left, or it has no genres yet) this week's trending titles. `spares` is whatever else those same lists held, in the
-    same order: the page keeps them out of sight to replace a suggestion once it is added. No extra TMDB call is made
-    for them. A title is suggested once, and never when it is left out (see `_left_out`).
-    """
-    taken = _left_out(user, kind)
+
+def _popular(user, kind, taken):
+    """The popular titles of this kind in the account's top genres, then (when fewer than 10, or it has no genres yet)
+    this week's trending titles, each with its reason. None whose id is in `taken`, and `taken` gets their ids.
+    Raises `tmdb.TmdbError`."""
     found = []
 
-    def take(candidates):
+    def take(candidates, reason):
         for candidate in candidates:
             if candidate['tmdb_id'] not in taken:
-                found.append(candidate)
+                found.append({**candidate, 'reason': reason})
                 taken.add(candidate['tmdb_id'])
 
     genre_ids = top_genres(user, kind)
     if genre_ids:
-        take(tmdb.discover(kind, genre_ids))
+        take(tmdb.discover(kind, genre_ids), POPULAR_REASON)
     if len(found) < HOW_MANY:
-        take(tmdb.trending(kind))
+        take(tmdb.trending(kind), TRENDING_REASON)
+    return found
+
+
+def suggest(user, kind, today):
+    """The titles of this kind for this account, shaped like search results, each with its `reason`, as
+    `(shown, spares, note)`. Raises `tmdb.TmdbError` when the popular titles are all there is and TMDB fails.
+
+    With enough signals (`MIN_SIGNALS`), the account's candidates scored against its taste come first (`today`, the
+    account's own day, is for how far a dropped series was watched). When fewer than 10 are left, popular titles top
+    them up; TMDB is only asked then, and if it fails the For you titles still show. With too few signals, or no
+    candidates yet, only popular titles, and `note` says why. `shown` is up to 10 titles; `spares` is the rest, which
+    the page keeps out of sight to replace a suggestion once it is added. A title is suggested once, and never when it
+    is left out (see `_left_out`).
+    """
+    taken = _left_out(user, kind)
+    signals = taste.signals(user, kind, today)
+    if len(signals) < MIN_SIGNALS:
+        return *_shown_and_spares(_popular(user, kind, taken)), FEW_SIGNALS
+    candidates = Title.objects.filter(kind=kind, candidate__user=user)
+    if not candidates.exists():
+        return *_shown_and_spares(_popular(user, kind, taken)), NOT_FOUND_YET
+    found = []
+    for title, _score, reason in taste.ranked(signals, candidates.exclude(tmdb_id__in=taken)):
+        found.append(_tile(title, reason))
+        taken.add(title.tmdb_id)
+    if len(found) < HOW_MANY:
+        try:
+            found += _popular(user, kind, taken)
+        except tmdb.TmdbError:
+            if not found:
+                raise
+    return *_shown_and_spares(found), ''
+
+
+def _shown_and_spares(found):
     return found[:HOW_MANY], found[HOW_MANY:]
+
+
+# The daily part: TMDB is asked here, and only here.
+
+DETAIL_FIELDS = ('genres', 'keywords', 'makers', 'cast', 'countries')
+
+
+def save_details(title):
+    """Ask TMDB for what the For you suggestions compare (genres, keywords, makers, cast, countries) and save it on the
+    title. TMDB is asked first, so when it fails (it raises `tmdb.TmdbError`) nothing is saved."""
+    details = tmdb.get_details(title.kind, title.tmdb_id)
+    for field in DETAIL_FIELDS:
+        setattr(title, field, details[field])
+    title.details_saved_at = timezone.now()
+    title.save(update_fields=[*DETAIL_FIELDS, 'details_saved_at'])
+
+
+def _saved_with_details(kind, found):
+    """Our own saved copy of a title TMDB found, with its details: saved now if nobody saved it yet (design rule 6),
+    and its details asked once if they are missing."""
+    title = Title.objects.filter(kind=kind, tmdb_id=found['tmdb_id']).first()
+    if title is None:
+        details = tmdb.get_details(kind, found['tmdb_id'])
+        keys = ('title', 'year', 'poster_url', 'backdrop_url', 'overview', 'runtime', *DETAIL_FIELDS)
+        saved = {key: details[key] for key in keys}
+        title, _ = Title.objects.get_or_create(
+            kind=kind, tmdb_id=found['tmdb_id'], defaults={**saved, 'details_saved_at': timezone.now()}
+        )
+    if title.details_saved_at is None:
+        save_details(title)
+    return title
+
+
+def _best(weights, names, how_many):
+    """The ids of the account's best liked traits of these kinds (like {'maker', 'cast'}), at most `how_many`: only
+    those it likes (above zero), the most liked first, a tie to the lower number."""
+    liked = [(weight, value) for (name, value), weight in weights.items() if name in names and weight > 0]
+    return [value for _, value in sorted(liked, key=lambda pair: (-pair[0], pair[1]))[:how_many]]
+
+
+def find_candidates(user, kind, today):
+    """Find and save this account's For you candidates of this kind, replacing yesterday's. Returns how many, or None
+    when the account has too few signals (then TMDB is not asked and nothing changes). Raises `tmdb.TmdbError`, and
+    then yesterday's candidates stay.
+
+    1. The details of the account's own titles are asked from TMDB once (each title only the first time).
+    2. TMDB's discover lists are asked for titles with any of its 3 best genres, any of its 5 best keywords and, for
+       movies, any of its 3 best people (TMDB cannot look for series by person): best rated first, with enough votes.
+    3. Each title found that is not left out is saved with its details (asked once), and becomes a candidate.
+    """
+    signals = taste.signals(user, kind, today)
+    if len(signals) < MIN_SIGNALS:
+        return None
+    for signal in signals:
+        if signal.title.details_saved_at is None:
+            save_details(signal.title)
+    weights = taste.profile(signals)
+    queries = []
+    for key, names, filter_name in (
+        ('genre', {'genre'}, 'with_genres'),
+        ('keyword', {'keyword'}, 'with_keywords'),
+        ('person', {'maker', 'cast'}, 'with_people'),
+    ):
+        if filter_name == 'with_people' and kind != 'movie':
+            continue
+        best = _best(weights, names, TOP_TRAITS[key])
+        if best:
+            # A pipe between numbers means "any of them".
+            queries.append({filter_name: '|'.join(str(value) for value in best)})
+
+    taken = _left_out(user, kind)
+    found = {}
+    for query in queries:
+        for title in tmdb.discover_rated(kind, query):
+            if title['tmdb_id'] not in taken:
+                found.setdefault(title['tmdb_id'], title)
+    titles = [_saved_with_details(kind, title) for title in found.values()]
+    with transaction.atomic():
+        Candidate.objects.filter(user=user, title__kind=kind).delete()
+        Candidate.objects.bulk_create([Candidate(user=user, title=title) for title in titles])
+    return len(titles)
