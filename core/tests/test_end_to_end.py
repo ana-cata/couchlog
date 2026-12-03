@@ -37,6 +37,19 @@ def open_season(page, number=1):
     page.locator(f'#season-{number} > summary').click()
 
 
+def wait_for_htmx(page, button_name):
+    """Wait until htmx has set up the form of the button with this name (aria-label), so a click goes through htmx.
+    htmx keeps its own data on each element it has set up, with `initHash` once it is done."""
+    page.wait_for_function(
+        """name => {
+            const button = document.querySelector(`button[aria-label="${name}"]`);
+            const data = button && button.form && button.form['htmx-internal-data'];
+            return Boolean(data && data.initHash);
+        }""",
+        arg=button_name,
+    )
+
+
 def test_log_in_search_add_a_title_then_remove_it_and_undo(live_server, page, respx_mock, settings, monkeypatch):
     # A long window, so a slow machine can never run out of undo time in the middle of this test.
     monkeypatch.setattr('core.views.UNDO_WINDOW', datetime.timedelta(minutes=5))
@@ -321,6 +334,10 @@ def test_ticking_an_episode_does_not_move_the_page(live_server, page, respx_mock
     # It is the first episode marked in the series, so the pop-up asks about the earlier ones. Only this one.
     page.get_by_role('dialog').get_by_role('button', name='No, only S1E40').click()
     expect(page.get_by_role('button', name='Mark episode 40 as not watched')).to_be_visible()
+    # The row is drawn again, and its new button can be on the screen a moment before htmx has set up its form. A click
+    # then sends the form the old way (a whole new page, at the top), which made this test fail now and then on
+    # GitHub's slower machines. A person is never that fast; the test waits for htmx (its mark on the form it set up).
+    wait_for_htmx(page, 'Mark episode 40 as not watched')
 
     # Nothing moved: same place on the page, same address (no jump to the episode), and no reload.
     assert abs(page.evaluate('window.scrollY') - scrolled_before) < 2
