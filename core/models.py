@@ -67,12 +67,11 @@ class Title(models.Model):
     streaming_at = models.DateTimeField(null=True, blank=True)
     # What the "For you" suggestions compare titles by (core/taste.py), besides the genres and the year. Each list is
     # TMDB's, like [{"id": 4565, "name": "dystopia"}]: `keywords` (TMDB's themes), `makers` (a movie's directors, a
-    # series' creators) and `cast` (the first 5 actors). `countries` are two-letter codes like ["US"]. All empty until
-    # `details_saved_at` is set: `refresh_suggestions` asks TMDB once per title, and never again.
+    # series' creators) and `cast` (the first 5 actors). All empty until `details_saved_at` is set:
+    # `refresh_suggestions` asks TMDB once per title, and never again.
     keywords = models.JSONField(default=list, blank=True)
     makers = models.JSONField(default=list, blank=True)
     cast = models.JSONField(default=list, blank=True)
-    countries = models.JSONField(default=list, blank=True)
     details_saved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

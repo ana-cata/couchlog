@@ -42,6 +42,7 @@ TRENDING_TV = f'{TMDB}/trending/tv/week'
 NOW = datetime.datetime(2026, 12, 3, 12, 0, tzinfo=datetime.UTC)
 TODAY = datetime.date(2026, 12, 3)
 DRAMA, COMEDY, THRILLER, HORROR = 18, 35, 53, 27
+THEME = 200  # a made-up TMDB keyword
 
 
 @pytest.fixture(autouse=True)
@@ -83,7 +84,7 @@ def named(*numbers):
     return [{'id': number, 'name': f'Made-up {number}'} for number in numbers]
 
 
-def saved(kind, tmdb_id, genres=(), keywords=(), makers=(), cast=(), countries=(), year='', details=True):
+def saved(kind, tmdb_id, genres=(), keywords=(), makers=(), cast=(), year='', details=True):
     """A title in our own database with the given traits (and its details already asked, unless `details` is False).
     No year unless given, so the decade only counts where a test says so."""
     return Title.objects.create(
@@ -95,7 +96,6 @@ def saved(kind, tmdb_id, genres=(), keywords=(), makers=(), cast=(), countries=(
         keywords=named(*keywords),
         makers=named(*makers),
         cast=named(*cast),
-        countries=list(countries),
         details_saved_at=timezone.now() if details else None,
     )
 
@@ -115,8 +115,13 @@ def rate(user, title, stars):
 
 
 def five_dramas(user, kind='movie', start=1):
-    """Enough signals for For you: five titles watched, each a drama with nothing else in common."""
-    return [watch(user, saved(kind, number, genres=[DRAMA])).title for number in range(start, start + 5)]
+    """Enough signals for For you: five titles watched, each a drama with the same theme and nothing else in common."""
+    return [watch(user, alike(kind, number)).title for number in range(start, start + 5)]
+
+
+def alike(kind, tmdb_id, **more):
+    """A drama with the theme of `five_dramas`: a real link (the theme) with each of them, 2 points each."""
+    return saved(kind, tmdb_id, genres=[DRAMA], keywords=[THEME], **more)
 
 
 def candidates(user, *titles):
@@ -222,19 +227,45 @@ def test_a_series_dropped_early_counts_more_against_than_one_dropped_late(user):
 
 
 def test_the_score_counts_what_a_candidate_shares_with_my_titles(db):
-    mine = saved('movie', 1, genres=[DRAMA, COMEDY], keywords=[200], makers=[100], cast=[300, 301], countries=['US'], year='1994')
-    candidate = saved('movie', 2, genres=[DRAMA], keywords=[200, 201], makers=[100], cast=[301], countries=['US'], year='1999')
+    mine = saved('movie', 1, genres=[DRAMA, COMEDY], keywords=[200], makers=[100], cast=[300, 301], year='1994')
+    candidate = saved('movie', 2, genres=[DRAMA], keywords=[200, 201], makers=[100], cast=[301], year='1999')
     stranger = saved('movie', 3, genres=[HORROR], year='2020')
 
-    # Director 3, one actor 1.5, one keyword 1, one genre 1, the 1990s 0.5, the US 0.5.
-    assert taste.similarity(taste.traits(mine), taste.traits(candidate)) == 7.5
+    # Director 3, one actor 1.5, one keyword 1, one genre 1, the 1990s 0.5. The country is not compared.
+    assert taste.similarity(taste.traits(mine), taste.traits(candidate)) == 7
     assert taste.similarity(taste.traits(mine), taste.traits(stranger)) == 0
-    loved = taste.Signal(mine, 3, 'Because you gave', '5 stars')
-    assert taste.ranked([loved], [stranger, candidate]) == [
-        (candidate, 22.5, {'before': 'Because you gave', 'name': 'Saved movie 1', 'after': '5 stars'})
-    ]
+    loved = taste.Signal(mine, 3, '5 stars')
+    # Up to three shared things are named, the people first.
+    reason = {'before': 'Made-up 100, Made-up 301 and Made-up 200, like', 'name': 'Saved movie 1', 'after': '(5 stars)'}
+    assert taste.ranked([loved], [stranger, candidate]) == [(candidate, 21, reason)]
     # Disliked, the same title pushes the candidate out: only a score above zero is kept.
     assert taste.ranked([taste.Signal(mine, -3)], [candidate]) == []
+
+
+def test_a_genre_or_a_decade_alone_is_not_enough(db):
+    mine = saved('movie', 1, genres=[DRAMA, COMEDY], keywords=[200], year='1994')
+    same_genres = saved('movie', 2, genres=[DRAMA, COMEDY], year='1999')
+    a_theme_too = saved('movie', 3, genres=[DRAMA], keywords=[200])
+    liked = taste.Signal(mine, 3, '5 stars')
+
+    # Two genres and the decade score 2.5, but nothing real links them. The theme does.
+    assert [title for title, *_ in taste.ranked([liked], [same_genres, a_theme_too])] == [a_theme_too]
+
+
+def test_the_reason_names_what_is_shared(db):
+    mine = saved('series', 1, genres=[DRAMA], keywords=[200], year='2011')
+    mine.keywords = [{'id': 200, 'name': 'dragon'}, {'id': 201, 'name': 'kingdom'}]
+    mine.title = 'Game of Thrones'
+    mine.save()
+    candidate = saved('series', 2, genres=[DRAMA], keywords=[200, 201], year='2015')
+    one_theme = saved('series', 3, keywords=[201])
+    liked = taste.Signal(mine, 3, '5 stars')
+
+    reasons = {title.tmdb_id: reason for title, _, reason in taste.ranked([liked], [candidate, one_theme])}
+
+    assert reasons[2] == {'before': 'Dragon, kingdom and Made-up 18, like', 'name': 'Game of Thrones', 'after': '(5 stars)'}
+    assert reasons[3]['before'] == 'Kingdom, like'
+    assert taste.shared_words(mine, {('genre', DRAMA), ('decade', 2010)}) == 'Made-up 18 and the 2010s'
 
 
 # The page.
@@ -246,9 +277,9 @@ def test_my_candidates_are_shown_best_first_with_the_reason(logged_in_client, us
     watch(user, nolan)
     rate(user, nolan, 5)
     by_nolan = saved('movie', 50, makers=[100])
-    a_drama = saved('movie', 51, genres=[DRAMA])
-    unrelated = saved('movie', 52, genres=[HORROR])
-    candidates(user, a_drama, unrelated, by_nolan)
+    a_drama = alike('movie', 51)
+    only_the_genre = saved('movie', 52, genres=[DRAMA])
+    candidates(user, a_drama, only_the_genre, by_nolan)
     no_series(respx_mock)
     # Fewer than 10: popular titles top them up. Movie 50 is already shown, so it is not repeated.
     respx_mock.get(DISCOVER_MOVIE).respond(json={'results': [{'id': 50, 'title': 'x'}, {'id': 60, 'title': 'Popular'}]})
@@ -256,11 +287,12 @@ def test_my_candidates_are_shown_best_first_with_the_reason(logged_in_client, us
 
     page = get_suggestions(logged_in_client)
 
-    # 50 scores 9 (the director of a 5-star film), 51 scores 5 (drama, like five watched films), 52 nothing.
-    assert shown(page, 'movie') == [50, 51, 60]
+    # 51 scores 10 (drama and the theme of five watched films), 50 scores 9 (the director of a 5-star film), 52 has
+    # only the genre in common: no real link.
+    assert shown(page, 'movie') == [51, 50, 60]
     assert 'Movies for you' in page
-    assert 'Because you gave <em>Saved movie 6</em> 5 stars' in page
-    assert 'Because you watched <em>Saved movie 1</em>' in page
+    assert 'Made-up 100, like <em>Saved movie 6</em> (5 stars)' in page
+    assert 'Made-up 200 and Made-up 18, like <em>Saved movie 1</em> (watched)' in page
     assert 'Popular in your genres' in page
     assert FEW_SIGNALS not in page
     # No series at all: that block is empty, so it has no heading, as before.
@@ -270,7 +302,7 @@ def test_my_candidates_are_shown_best_first_with_the_reason(logged_in_client, us
 
 def test_ten_for_me_ask_nothing_of_tmdb_and_the_rest_are_spares(logged_in_client, user, respx_mock):
     five_dramas(user)
-    candidates(user, *[saved('movie', number, genres=[DRAMA]) for number in range(50, 63)])
+    candidates(user, *[alike('movie', number) for number in range(50, 63)])
     no_series(respx_mock)  # the movies' discover and trending lists are not set up: asking them would fail the test
 
     page = get_suggestions(logged_in_client)
@@ -282,16 +314,16 @@ def test_ten_for_me_ask_nothing_of_tmdb_and_the_rest_are_spares(logged_in_client
 
 def test_a_rating_moves_similar_titles_up_or_down(logged_in_client, user, respx_mock):
     five_dramas(user)
-    nolan = saved('movie', 6, makers=[100])
+    nolan = saved('movie', 6, makers=[100], cast=[300])
     watch(user, nolan)
-    by_nolan = saved('movie', 50, makers=[100])
-    a_drama = saved('movie', 51, genres=[DRAMA])
+    by_nolan = saved('movie', 50, makers=[100], cast=[300])
+    a_drama = alike('movie', 51)
     candidates(user, by_nolan, a_drama)
     respx_mock.get(TRENDING_TV).respond(json={'results': []})
     respx_mock.get(DISCOVER_MOVIE).respond(json={'results': []})
     respx_mock.get(TRENDING_MOVIE).respond(json={'results': []})
 
-    # Watched only: the director counts 3, the five dramas 5.
+    # Watched only: the director and the actor count 4.5, the five dramas 10. Then 13.5, then -13.5.
     assert shown(get_suggestions(logged_in_client), 'movie') == [51, 50]
     rate(user, nolan, 5)
     assert shown(get_suggestions(logged_in_client), 'movie') == [50, 51]
@@ -305,15 +337,16 @@ def test_a_dropped_series_pushes_similar_series_down(logged_in_client, user, res
     gave_up = dropped_after(user, 60, 1)
     DroppedSeries.objects.filter(title=gave_up).delete()
     gave_up.makers = named(300)
+    gave_up.cast = named(301)
     gave_up.save()
-    same_creator = saved('series', 70, genres=[DRAMA], makers=[300])
-    a_drama = saved('series', 71, genres=[DRAMA])
+    same_creator = alike('series', 70, makers=[300], cast=[301])
+    a_drama = alike('series', 71)
     candidates(user, same_creator, a_drama)
     respx_mock.get(TRENDING_MOVIE).respond(json={'results': []})
     respx_mock.get(DISCOVER_TV).respond(json={'results': []})
     respx_mock.get(TRENDING_TV).respond(json={'results': []})
 
-    # Watching it: the creator counts 3, the five dramas 5.
+    # Watching it: the creator and the actor count 4.5, the five dramas 10. Dropped: -12.6.
     assert shown(get_suggestions(logged_in_client), 'series') == [70, 71]
     DroppedSeries.objects.create(user=user, title=gave_up)
     assert shown(get_suggestions(logged_in_client), 'series') == [71]
@@ -325,14 +358,14 @@ def test_a_dropped_series_pushes_similar_series_down(logged_in_client, user, res
 def test_nothing_watched_listed_dropped_or_rated_is_suggested(logged_in_client, user, other, respx_mock):
     five_dramas(user)
     five_dramas(user, kind='series', start=11)
-    on_list, rated_only, fine = (saved('movie', number, genres=[DRAMA]) for number in (50, 51, 52))
+    on_list, rated_only, fine = (alike('movie', number) for number in (50, 51, 52))
     ToWatchItem.objects.create(user=user, title=on_list)
     Rating.objects.create(user=user, title=rated_only, note='Seen it at a friend’s.')
-    watched_by_other = saved('movie', 53, genres=[DRAMA])
+    watched_by_other = alike('movie', 53)
     watch(other, watched_by_other)
-    dropped = saved('series', 60, genres=[DRAMA])
+    dropped = alike('series', 60)
     DroppedSeries.objects.create(user=user, title=dropped)
-    fine_series = saved('series', 61, genres=[DRAMA])
+    fine_series = alike('series', 61)
     my_own = Title.objects.filter(tmdb_id__in=[1, 11])
     candidates(user, on_list, rated_only, fine, watched_by_other, dropped, fine_series, *my_own)
     for url in (DISCOVER_MOVIE, DISCOVER_TV, TRENDING_MOVIE, TRENDING_TV):
@@ -348,7 +381,7 @@ def test_nothing_watched_listed_dropped_or_rated_is_suggested(logged_in_client, 
 def test_another_accounts_data_never_counts(logged_in_client, user, other, respx_mock):
     five_dramas(user)
     by_nolan = saved('movie', 50, makers=[100])
-    a_drama = saved('movie', 51, genres=[DRAMA])
+    a_drama = alike('movie', 51)
     candidates(user, a_drama)
     # The other account loves Nolan and has its own candidates: neither reaches my list.
     nolan = saved('movie', 6, makers=[100])
@@ -397,7 +430,7 @@ def test_before_the_first_daily_update_the_note_says_so(logged_in_client, user, 
 
 def test_tmdb_failing_on_the_top_up_still_shows_mine(logged_in_client, user, respx_mock):
     five_dramas(user)
-    candidates(user, saved('movie', 50, genres=[DRAMA]))
+    candidates(user, alike('movie', 50))
     respx_mock.get(DISCOVER_MOVIE).respond(500)
     respx_mock.get(TRENDING_TV).respond(500)
 
@@ -411,7 +444,7 @@ def test_tmdb_failing_on_the_top_up_still_shows_mine(logged_in_client, user, res
 
 def test_showing_the_suggestions_changes_no_data(logged_in_client, user, respx_mock):
     five_dramas(user)
-    candidates(user, saved('movie', 50, genres=[DRAMA]))
+    candidates(user, alike('movie', 50))
     no_series(respx_mock)
     respx_mock.get(DISCOVER_MOVIE).respond(json={'results': [{'id': 60, 'title': 'Popular'}]})
     respx_mock.get(TRENDING_MOVIE).respond(json={'results': []})
@@ -425,7 +458,7 @@ def test_showing_the_suggestions_changes_no_data(logged_in_client, user, respx_m
 # The daily task: the candidates from TMDB.
 
 
-def movie_details(number, genres=(), keywords=(), directors=(), cast=(), countries=(), popularity=1.0):
+def movie_details(number, genres=(), keywords=(), directors=(), cast=(), popularity=1.0):
     return {
         'id': number,
         'title': f'Made-up Movie {number}',
@@ -440,7 +473,7 @@ def movie_details(number, genres=(), keywords=(), directors=(), cast=(), countri
             'cast': [{**person, 'order': order} for order, person in enumerate(named(*cast))],
             'crew': [{**person, 'job': 'Director'} for person in named(*directors)] + [{'id': 999, 'name': 'W', 'job': 'Writer'}],
         },
-        'production_countries': [{'iso_3166_1': code} for code in countries],
+        'production_countries': [{'iso_3166_1': 'US'}],
     }
 
 
@@ -459,7 +492,7 @@ def details_route(respx_mock, kind, by_id):
 
 
 def test_tmdb_details_of_a_movie_and_a_series(respx_mock, settings):
-    details_route(respx_mock, 'movie', {7: movie_details(7, [DRAMA], [200], [100], [301, 302, 303, 304, 305, 306], ['US', 'GB'])})
+    details_route(respx_mock, 'movie', {7: movie_details(7, [DRAMA], [200], [100], [301, 302, 303, 304, 305, 306])})
     series = {
         'id': 8, 'name': 'Made-up Series', 'first_air_date': '2017-12-01', 'genres': named(DRAMA),
         'keywords': {'results': named(201)}, 'created_by': named(110), 'origin_country': ['DE'],
@@ -470,10 +503,11 @@ def test_tmdb_details_of_a_movie_and_a_series(respx_mock, settings):
     movie = tmdb.get_details('movie', 7)
     show = tmdb.get_details('series', 8)
 
-    assert (movie['keywords'], movie['makers'], movie['countries']) == (named(200), named(100), ['US', 'GB'])
+    assert (movie['keywords'], movie['makers']) == (named(200), named(100))
+    assert 'countries' not in movie
     assert [person['id'] for person in movie['cast']] == [301, 302, 303, 304, 305]  # the first five
     assert movie['title'] == 'Made-up Movie 7' and movie['runtime'] == 100
-    assert (show['keywords'], show['makers'], show['countries']) == (named(201), named(110), ['DE'])
+    assert (show['keywords'], show['makers']) == (named(201), named(110))
     assert show['cast'] == [{'id': 400, 'name': 'A'}, {'id': 401, 'name': 'B'}]  # in TMDB's order
     assert respx_mock.calls.last.request.url.params['append_to_response'] == 'keywords,credits'
 
@@ -531,7 +565,7 @@ def test_the_daily_task_never_looks_at_popularity(user, respx_mock):
     for popularity in ((1, 1000, 5), (1000, 1, 5)):
         found = [{'id': number, 'title': 'x', 'popularity': value} for number, value in zip((50, 51, 52), popularity, strict=True)]
         details = {
-            number: movie_details(number, [DRAMA], popularity=value) for number, value in zip((50, 51, 52), popularity, strict=True)
+            number: movie_details(number, [DRAMA], [THEME], popularity=value) for number, value in zip((50, 51, 52), popularity, strict=True)
         }
         respx_mock.get(DISCOVER_MOVIE).respond(json={'results': found})
         details_route(respx_mock, 'movie', details)
@@ -598,7 +632,7 @@ def test_a_suggestion_added_to_to_watch_leaves_and_comes_back_when_removed(user,
     # Removing it from To Watch (the way back after adding) brings the suggestion back as it was.
     five_dramas(user)
     details_route(respx_mock, 'movie', {50: movie_details(50, [DRAMA])})  # adding a film asks for its release dates
-    candidates(user, saved('movie', 50, genres=[DRAMA]), saved('movie', 51, genres=[DRAMA]))
+    candidates(user, alike('movie', 50), alike('movie', 51))
     no_series(respx_mock)
     respx_mock.get(DISCOVER_MOVIE).respond(json={'results': []})
     respx_mock.get(TRENDING_MOVIE).respond(json={'results': []})
@@ -623,7 +657,7 @@ def test_on_a_phone_each_tile_says_why_and_the_tiles_stay_the_same_size(live_ser
     loved.save()
     watch(user, loved)
     rate(user, loved, 5)
-    candidates(user, saved('movie', 50, makers=[100]), *[saved('movie', number, genres=[DRAMA]) for number in range(51, 60)])
+    candidates(user, alike('movie', 50, makers=[100]), *[alike('movie', number) for number in range(51, 60)])
     no_series(respx_mock)
     page.route('https://image.tmdb.org/**', lambda route: route.abort())
     page.set_viewport_size({'width': 360, 'height': 800})
@@ -636,8 +670,8 @@ def test_on_a_phone_each_tile_says_why_and_the_tiles_stay_the_same_size(live_ser
     expect(page.get_by_role('heading', name='Movies for you')).to_be_visible()
     expect(page.locator('.suggestions .tile')).to_have_count(10)
     reasons = page.locator('.suggestions .tile-reason')
-    expect(reasons.first).to_contain_text('Because you gave A film with a rather long name')
-    expect(reasons.nth(1)).to_have_text('Because you watched Saved movie 1')
+    expect(reasons.first).to_contain_text('Made-up 100, like A film with a rather long name')
+    expect(reasons.nth(1)).to_have_text('Made-up 200 and Made-up 18, like Saved movie 1 (watched)')
     # The long reason is cut at two lines, and every tile is as high as the others.
     heights = {round(box['height']) for box in (tile.bounding_box() for tile in page.locator('.suggestions .tile').all())}
     assert len(heights) == 1

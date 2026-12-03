@@ -131,12 +131,11 @@ def _shown_and_spares(found):
 
 # The daily part: TMDB is asked here, and only here.
 
-DETAIL_FIELDS = ('genres', 'keywords', 'makers', 'cast', 'countries')
+DETAIL_FIELDS = ('genres', 'keywords', 'makers', 'cast')
 
 
 def save_details(title):
-    """Ask TMDB for what the For you suggestions compare (genres, keywords, makers, cast, countries) and save it on the
-    title. TMDB is asked first, so when it fails (it raises `tmdb.TmdbError`) nothing is saved."""
+    """Ask TMDB for what the For you suggestions compare (genres, keywords, makers, cast) and save it on the title. TMDB is asked first, so when it fails (it raises `tmdb.TmdbError`) nothing is saved."""
     details = tmdb.get_details(title.kind, title.tmdb_id)
     for field in DETAIL_FIELDS:
         setattr(title, field, details[field])

@@ -136,7 +136,7 @@ MAIN_CAST = 5
 
 def get_details(kind, tmdb_id):
     """One movie or series with what the "For you" suggestions compare: the fields of `get_title`, plus `keywords`,
-    `makers` (a movie's directors, a series' creators), `cast` (the first 5 actors) and `countries`. One call: the
+    `makers` (a movie's directors, a series' creators) and `cast` (the first 5 actors). One call: the
     keywords and the credits come with the title (`append_to_response`). Nothing is saved."""
     path = f'/movie/{tmdb_id}' if kind == 'movie' else f'/tv/{tmdb_id}'
     raw = _get(path, {'append_to_response': 'keywords,credits'})
@@ -145,17 +145,14 @@ def get_details(kind, tmdb_id):
     if kind == 'movie':
         keywords = (raw.get('keywords') or {}).get('keywords')
         makers = [person for person in credits.get('crew') or [] if person.get('job') == 'Director']
-        countries = [country.get('iso_3166_1') for country in raw.get('production_countries') or []]
     else:
         keywords = (raw.get('keywords') or {}).get('results')
         makers = raw.get('created_by')
-        countries = raw.get('origin_country') or []
     return {
         **_title_from(raw, kind),
         'keywords': _named(keywords),
         'makers': _named(makers),
         'cast': _named(cast),
-        'countries': [code for code in countries if code],
     }
 
 
