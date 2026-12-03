@@ -326,7 +326,7 @@ def test_my_candidates_are_shown_best_first_with_the_reason(logged_in_client, us
     assert 'Suggested series' not in page
 
 
-def test_eight_for_me_then_two_popular_and_the_rest_are_spares(logged_in_client, user, respx_mock):
+def test_five_for_me_then_five_popular_and_the_rest_are_spares(logged_in_client, user, respx_mock):
     five_dramas(user)
     candidates(user, *[alike('movie', number) for number in range(50, 63)])
     no_series(respx_mock)
@@ -336,11 +336,11 @@ def test_eight_for_me_then_two_popular_and_the_rest_are_spares(logged_in_client,
 
     page = get_suggestions(logged_in_client)
 
-    # All of mine tie: the lower TMDB number first. Then two popular ones.
-    assert shown(page, 'movie') == [*range(50, 58), 70, 71]
-    assert page.count('Popular in your genres') == 11  # two shown, nine spares
+    # All of mine tie: the lower TMDB number first. Then five popular ones.
+    assert shown(page, 'movie') == [*range(50, 55), *range(70, 75)]
+    assert page.count('Popular in your genres') == 11  # five shown, six spares
     # The spares: the rest of mine first, then the rest of the popular ones.
-    assert spares(page, 'movie') == [*range(58, 63), *range(72, 81)]
+    assert spares(page, 'movie') == [*range(55, 63), *range(75, 81)]
 
 
 def test_tmdb_failing_gives_ten_of_mine(logged_in_client, user, respx_mock):

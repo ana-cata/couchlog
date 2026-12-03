@@ -20,9 +20,9 @@ from .models import Candidate, DroppedSeries, Rating, Title, ToWatchItem, Watch
 
 # How many titles are suggested for movies, and as many for series.
 HOW_MANY = 10
-# How many of those 10 are popular titles in the account's genres, after its own For you titles (my decision on review),
-# so a list from one's own taste still shows a little of what is popular now.
-POPULAR_PER_TEN = 2
+# How many of those 10 are popular titles in the account's genres, after its own For you titles: half (my decision on
+# review), so a list from one's own taste still shows what is popular now.
+POPULAR_PER_TEN = 5
 # How many of the account's genres the popular suggestions are picked from.
 TOP_GENRES = 3
 # How many of the account's titles of one kind must say something about its taste (core/taste.py) before For you is
@@ -102,8 +102,8 @@ def suggest(user, kind, today):
     `(shown, spares, note)`. Raises `tmdb.TmdbError` when the popular titles are all there is and TMDB fails.
 
     With enough signals (`MIN_SIGNALS`), the account's candidates scored against its taste come first (`today`, the
-    account's own day, is for how far a dropped series was watched): 8 of them, then 2 popular titles
-    (`POPULAR_PER_TEN`), or more popular ones when fewer than 8 of its own are left. If TMDB fails, the For you titles
+    account's own day, is for how far a dropped series was watched): 5 of them, then 5 popular titles
+    (`POPULAR_PER_TEN`), or more of one when the other runs short. If TMDB fails, the For you titles
     fill the 10. The spares are the rest of its own, then the rest of the popular ones. With too few signals, or no
     candidates yet, only popular titles, and `note` says why. `shown` is up to 10 titles; `spares` is the rest, which
     the page keeps out of sight to replace a suggestion once it is added. A title is suggested once, and never when it
@@ -126,7 +126,7 @@ def suggest(user, kind, today):
         if not mine:
             raise
         popular = []
-    # 8 of mine, then 2 popular. Fewer popular: more of mine. Fewer of mine: more popular.
+    # 5 of mine, then 5 popular. Fewer popular: more of mine. Fewer of mine: more popular.
     how_many_mine = max(HOW_MANY - POPULAR_PER_TEN, HOW_MANY - len(popular))
     shown = mine[:how_many_mine]
     used = HOW_MANY - len(shown)
