@@ -1,45 +1,59 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}About · Couchlog{% endblock %}
+{% block title %}{% translate "About" %} · Couchlog{% endblock %}
 
 {% block content %}
-  <h1>About Couchlog</h1>
-  <p>Couchlog is a personal app to keep track of the movies and series I watch.</p>
-  <p><a href="{% url 'welcome' %}">How Couchlog works</a></p>
+  <h1>{% translate "About Couchlog" %}</h1>
+  <p>{% translate "Couchlog is a personal app to keep track of the movies and series I watch." %}</p>
+  <p><a href="{% url 'welcome' %}">{% translate "How Couchlog works" %}</a></p>
 
   <p>
     <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">
       <img src="{% static 'core/tmdb-logo.svg' %}" alt="TMDB" width="100">
     </a>
   </p>
+  {# TMDB's own words, kept in English in both languages; in Portuguese the translation follows (my decision, #147). #}
   <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  {% get_current_language as LANGUAGE_CODE %}
+  {% if LANGUAGE_CODE == 'pt-pt' %}
+    <p lang="pt-PT"><small>{% translate "This product uses the TMDB API but is not endorsed or certified by TMDB." context "TMDB notice, translated under the English" %}</small></p>
+  {% endif %}
   {# TMDB requires this credit for the streaming services on a title's page ("Where to watch"), in the demo too. #}
   <p>
+    {% blocktranslate trimmed %}
     The streaming services on a title's page come from
     <a href="https://www.justwatch.com/" target="_blank" rel="noopener">JustWatch</a>, through TMDB.
+    {% endblocktranslate %}
   </p>
 
   {% if demo_mode %}
     {# The demo does not use TVmaze, so it has no TVmaze credit, and its own privacy note. #}
     <p>
+      {% blocktranslate trimmed %}
       <strong>About this demo.</strong> The demo stores only what you do in it: the titles, watches, ratings, notes and
-      tags of your throwaway account, and its time zone. It stores no email and no IP address, and keeps no backups.
-      Each account is deleted after 24 hours, and everything is erased whenever the demo restarts. The demo runs on its
-      own server, away from the real Couchlog.
+      tags of your throwaway account, and its time zone and language. It stores no email and no IP address, and keeps no
+      backups. Each account is deleted after 24 hours, and everything is erased whenever the demo restarts. The demo
+      runs on its own server, away from the real Couchlog.
+      {% endblocktranslate %}
     </p>
   {% else %}
     <p>
+      {% blocktranslate trimmed %}
       The dates of upcoming episodes also come from
       <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a>, whose data is licensed under
       <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">CC BY-SA</a>.
+      {% endblocktranslate %}
     </p>
 
     <p>
+      {% blocktranslate trimmed %}
       <strong>Privacy.</strong> Couchlog stores what you add: your watch history, ratings, notes and tags, your time
-      zone and your email. Daily backups are kept in private storage at Cloudflare R2. When you open Couchlog from outside my
-      home, the connection goes through Cloudflare, which could technically see what passes through. If you want your
-      data removed, tell me.
+      zone, your language and your email. Daily backups are kept in private storage at Cloudflare R2. When you open
+      Couchlog from outside my home, the connection goes through Cloudflare, which could technically see what passes
+      through. If you want your data removed, tell me.
+      {% endblocktranslate %}
     </p>
   {% endif %}
 {% endblock %}

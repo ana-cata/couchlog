@@ -30,4 +30,6 @@ jobs:
       - run: uv run playwright install chromium
 
       # No .env and no TMDB key here: the tests use made-up TMDB answers.
-      - run: uv run pytest
+      # -n auto runs the tests side by side, one group per processor core (GitHub's machine has 4), each with its own
+      # test database and browser. It takes about a third of the time of one after the other.
+      - run: uv run pytest -n auto

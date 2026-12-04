@@ -62,5 +62,5 @@ def test_other_pages_keep_their_full_width_buttons(live_server, browser):
     page.goto(live_server.url + '/login/')
 
     login_button = width_of(page, 'button:has-text("Log in")')
-    assert login_button == width_of(page, 'form')
+    assert login_button == width_of(page, 'main form')
     context.close()

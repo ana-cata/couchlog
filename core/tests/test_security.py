@@ -51,6 +51,8 @@ OPEN = {
     'welcome': '/welcome/',
     'login': '/login/',
     'demo_start': '/demo/start/',  # "not found" outside the demo
+    # The EN | PT switch is on the login page too. Signed in, it only changes the account's own language.
+    'set_language': '/language/',
 }
 
 # Pages that only read. Each needs a login.

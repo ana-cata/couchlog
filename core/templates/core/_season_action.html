@@ -1,3 +1,4 @@
+{% load i18n %}
 {# The season's button, above its episodes. Once every episode that has aired is marked it becomes "not watched": #}
 {# pressing the button again is how a whole season is undone. A season with nothing aired has no button. #}
 {# htmx puts the answer in place with hx-swap="none": the answer is only elements with hx-swap-oob (the changed #}
@@ -11,6 +12,6 @@
     <input type="hidden" name="tmdb_id" value="{{ item.tmdb_id }}">
     <input type="hidden" name="season" value="{{ season.number }}">
     <input type="hidden" name="next" value="{% url 'title' 'series' item.tmdb_id %}?season={{ season.number }}#season-{{ season.number }}">
-    <button type="submit" class="outline secondary">Mark {{ season.name }} as {% if season.all_marked %}not {% endif %}watched</button>
+    <button type="submit" class="outline secondary">{% if season.all_marked %}{% blocktranslate trimmed with season=season.name %}Mark {{ season }} as not watched{% endblocktranslate %}{% else %}{% blocktranslate trimmed with season=season.name %}Mark {{ season }} as watched{% endblocktranslate %}{% endif %}</button>
   </form>
 {% endif %}

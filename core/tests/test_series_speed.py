@@ -130,8 +130,9 @@ def test_opening_a_series_for_the_first_time_takes_three_calls_whatever_its_seas
     client.force_login(user)
 
     def answer(request):
-        if 'append_to_response' not in request.url.params:
-            return httpx.Response(200, json=made_up_series(numbers))  # the plain details call that saves the title
+        if request.url.params.get('append_to_response') == 'translations':
+            # The details call that saves the title, with its summary in Portuguese in the same answer.
+            return httpx.Response(200, json=made_up_series(numbers))
         return tmdb_answers(numbers)(request)
 
     series_route.mock(side_effect=answer)

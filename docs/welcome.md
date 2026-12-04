@@ -22,7 +22,7 @@
 ## How it works
 
 - **Page:** `core/templates/core/welcome.html`, served by the `welcome` view in `core/views.py`, marked `@login_not_required`. Its small CSS (`.welcome-skip`, `.welcome-picture`) is in `couchlog.css`.
-- **Pictures:** `core/static/core/welcome/1-search.jpg` to `9-profile.jpg`, about 450 KB together. Each is 390 pixels wide on the page (taken at twice that, so they stay sharp on a phone), shown at most 320 wide, with the thin card line around it. Each has its width and height in the page, so the text does not jump while they load, and words for screen readers (`alt`) that also say where each arrow points. They load only when scrolled to (`loading="lazy"`).
+- **Pictures:** `core/static/core/welcome/1-search.jpg` to `9-profile.jpg`, about 450 KB together, and the same nine in Portuguese in `welcome/pt/`, shown when the page is in Portuguese ([language.md](language.md)). The view passes the folder (`pictures`). Each is 390 pixels wide on the page (taken at twice that, so they stay sharp on a phone), shown at most 320 wide, with the thin card line around it. Each has its width and height in the page, so the text does not jump while they load, and words for screen readers (`alt`) that also say where each arrow points. They load only when scrolled to (`loading="lazy"`).
 - **The arrows are drawn by the script** that takes the pictures (`scripts/welcome_screenshots.py`), on the real page, just before the picture is taken. Each one is aimed at a part of the page (a button, a box, or the words of a name), so they stay in the right place when the pictures are taken again. The list at the top of the script says, for each picture, which part of which page it shows and where each arrow points.
 - **Remembering it:** `welcome_seen` on `core_profile` ([data-model.md](data-model.md)). The `welcome` view sets it to true when a signed-in account opens the page.
   - The field's default is **true** ("seen"), so the migration (`0017_profile_welcome_seen`) marks every account that existed before as seen.
@@ -33,7 +33,7 @@
 **Taking the pictures again** (when a page they show changes)
 1. Run a demo copy with its own database, so the real one is never touched (Git Bash, from the project folder; it needs the TMDB key in `.env`):
    `DJANGO_DB_PATH=/tmp/demo.sqlite3 DEMO_MODE=true uv run python manage.py migrate` and then the same with `runserver 127.0.0.1:8766`.
-2. In a second window: `uv run python scripts/welcome_screenshots.py http://127.0.0.1:8766`. It presses Try the demo, opens each page at phone width, draws the arrows and saves the nine pictures over the old ones. It also writes each picture's new size into `welcome.html`.
+2. In a second window: `uv run python scripts/welcome_screenshots.py http://127.0.0.1:8766`. It presses Try the demo, opens each page at phone width, draws the arrows and saves the nine pictures over the old ones. It also writes each picture's new size into `welcome.html`. Then the same with ` pt` at the end for the Portuguese set: it presses PT first and saves them in `welcome/pt/` (the sizes in `welcome.html` stay the English ones).
 3. Look at each picture: an arrow must point at its button and cover nothing important. To move one, change its side, place or length in the script's list and run it again. If a page gained or lost a button, change the arrows and the numbered list in `welcome.html` together. Then stop the demo copy and delete its database.
 
 **Known limits**

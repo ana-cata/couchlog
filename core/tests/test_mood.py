@@ -529,6 +529,20 @@ def log_in(page, live_server):
     page.get_by_role('button', name='Log in').click()
 
 
+def card_shows(page, name):
+    """Wait for the card with this name, then for htmx to set up its buttons (htmx keeps its own data on each element
+    it has set up, with `initHash` once it is done). A swipe or key pressed in the moment between the two goes nowhere,
+    which only a test is fast enough to do, mostly on a busy machine."""
+    expect(page.locator('.mood-card h2')).to_have_text(name)
+    page.wait_for_function(
+        """() => {
+            const button = document.querySelector('.mood-answers [data-swipe="right"]');
+            const data = button && button['htmx-internal-data'];
+            return Boolean(data && data.initHash);
+        }"""
+    )
+
+
 def test_in_a_browser_swipe_press_add_and_see_the_new_ideas(live_server, page, user, respx_mock):
     listed(user, saved('movie', 11, genres=[DRAMA]))
     listed(user, saved('movie', 12, genres=[DRAMA]))
@@ -542,14 +556,13 @@ def test_in_a_browser_swipe_press_add_and_see_the_new_ideas(live_server, page, u
 
     page.get_by_role('button', name='What should I watch?').click()
     page.get_by_role('button', name='Movie').click()
-    heading = page.locator('.mood-card h2')
-    expect(heading).to_have_text('Saved movie 11')
+    card_shows(page, 'Saved movie 11')
     # The card and its four buttons fit on a phone's screen without scrolling.
     assert page.evaluate('document.querySelector(".mood-answers").getBoundingClientRect().bottom') <= 844
 
     # The right arrow key says yes.
     page.keyboard.press('ArrowRight')
-    expect(heading).to_have_text('Saved movie 12')
+    card_shows(page, 'Saved movie 12')
     # A swipe to the left (a drag with the mouse) says not now.
     box = page.locator('.mood-card').bounding_box()
     middle_x, middle_y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
@@ -558,16 +571,16 @@ def test_in_a_browser_swipe_press_add_and_see_the_new_ideas(live_server, page, u
     page.mouse.move(middle_x - 150, middle_y, steps=5)
     page.mouse.up()
     # Card 3 is a new title, with + on its poster.
-    expect(heading).to_have_text('New movie 900')
+    card_shows(page, 'New movie 900')
     plus = page.get_by_role('button', name='Add to To Watch')
     # It is the small round button of Search's tiles, not stretched across the poster.
     box = plus.bounding_box()
     assert abs(box['width'] - box['height']) < 1
     plus.click()
     expect(page.get_by_text('Added “New movie 900” to your To Watch list.')).to_be_visible()
-    expect(heading).to_have_text('Saved movie 13')
+    card_shows(page, 'Saved movie 13')
     page.get_by_role('button', name='Unsure').click()
-    expect(heading).to_have_text('Saved movie 14')
+    card_shows(page, 'Saved movie 14')
 
     # The down arrow ends the quiz: the new title added with + is in the new ideas, with its ✓, and my list is not.
     page.keyboard.press('ArrowDown')

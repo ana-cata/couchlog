@@ -150,6 +150,21 @@ nav.tabs a {
     padding-inline: 0;
   }
 
+  /* EN | PT moves up to the logo's row, at its right end, which is empty on a phone. As a third row it made the bar,
+     which stays on screen while the page scrolls, too tall for a small phone. */
+  header nav {
+    position: relative;
+  }
+
+  header nav li.language {
+    position: absolute;
+    top: 0;
+    right: var(--pico-spacing);
+    height: 4.25rem;
+    display: flex;
+    align-items: center;
+  }
+
   /* Pico pulls each link outwards with a negative margin to make up for its padding, so both are set here. */
   header nav a:not(.logo) {
     margin-inline: 0;
@@ -167,6 +182,38 @@ nav.tabs a[aria-current="page"] {
 
 header nav a[aria-current="page"],
 nav.tabs a[aria-current="page"] {
+  font-weight: 700;
+}
+
+/* EN | PT after About (docs/language.md): two small words that look like the menu, not like buttons. The language in
+   use is hot pink and bold, like the page you are on; the other turns hot pink under the mouse. */
+.language-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--couch-soft);
+}
+
+.language-switch button {
+  width: auto;
+  margin: 0;
+  padding: 0.25rem 0.2rem;
+  border: none;
+  background: none;
+  color: var(--couch-white);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.language-switch button:is(:hover, :focus-visible),
+.language-switch button[aria-current="true"] {
+  background: none;
+  color: var(--couch-pink);
+}
+
+.language-switch button[aria-current="true"] {
   font-weight: 700;
 }
 

@@ -1,18 +1,19 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}What to watch now · Couchlog{% endblock %}
+{% block title %}{% translate "What to watch now" %} · Couchlog{% endblock %}
 
 {% block content %}
-  <h1>What to watch now</h1>
+  <h1>{% translate "What to watch now" %}</h1>
 
   {# The quiz part. Every button is a normal form, so it works without JavaScript; with htmx, only this part is #}
   {# swapped (the server draws the whole page and htmx takes #mood from it: the hx-target, hx-select and hx-swap of #}
   {# the quiz's forms). The answers so far go back with each answer in `answers`: they are not saved (core/mood.py). #}
   <div id="mood" class="mood">
     {% if card %}
-      {% if added %}<p class="mood-note" role="status">Added “{{ added.title }}” to your To Watch list.</p>{% endif %}
-      {% if problem %}<p class="mood-note" role="alert">{{ problem }} For now the cards come from your list.</p>{% endif %}
+      {% if added %}<p class="mood-note" role="status">{% blocktranslate trimmed with title=added.title %}Added “{{ title }}” to your To Watch list.{% endblocktranslate %}</p>{% endif %}
+      {% if problem %}<p class="mood-note" role="alert">{% blocktranslate trimmed %}{{ problem }} For now the cards come from your list.{% endblocktranslate %}</p>{% endif %}
       <form method="post" action="{% url 'mood_answer' %}" class="mood-form" hx-target="#mood" hx-select="#mood" hx-swap="outerHTML"
             hx-disabled-elt=".mood-form button">
         {% csrf_token %}
@@ -24,39 +25,39 @@
             {% if card.poster_url %}
               <img class="poster" src="{{ card.poster_url }}" alt="" draggable="false">
             {% else %}
-              <span class="poster no-poster">No poster</span>
+              <span class="poster no-poster">{% translate "No poster" %}</span>
             {% endif %}
             {% if is_new %}
               {# A new title: + puts it on To Watch and counts as the strongest yes. #}
               <button type="submit" class="corner-button mood-corner" formaction="{% url 'mood_add' %}"
-                      hx-post="{% url 'mood_add' %}" title="Add to To Watch">
+                      hx-post="{% url 'mood_add' %}" title="{% translate "Add to To Watch" %}">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-                <span class="visually-hidden">Add to To Watch</span>
+                <span class="visually-hidden">{% translate "Add to To Watch" %}</span>
               </button>
             {% else %}
               {# A title from my To Watch list: the check, with nothing to press. #}
-              <span class="corner-button on-list mood-corner" title="On your To Watch list">
+              <span class="corner-button on-list mood-corner" title="{% translate "On your To Watch list" %}">
                 {% include 'core/_check_icon.html' %}
-                <span class="visually-hidden">On your To Watch list</span>
+                <span class="visually-hidden">{% translate "On your To Watch list" %}</span>
               </span>
             {% endif %}
           </div>
           <h2>{{ card.title }}</h2>
           <small>{{ card_line }}</small>
-          {% if card.overview %}<p class="mood-overview">{{ card.overview }}</p>{% endif %}
+          {% if card_summary %}<p class="mood-overview">{{ card_summary }}</p>{% endif %}
         </article>
         {# The four answers, also the swipes (mood.js) and the arrow keys. `data-swipe` says which way. #}
         <div class="mood-answers">
-          <button type="submit" name="answer" value="no" class="outline secondary" hx-post="{% url 'mood_answer' %}" data-swipe="left"><span aria-hidden="true">←</span> Not now</button>
-          <button type="submit" name="answer" value="unsure" class="outline secondary" hx-post="{% url 'mood_answer' %}" data-swipe="up"><span aria-hidden="true">↑</span> Unsure</button>
-          <button type="submit" name="answer" value="yes" hx-post="{% url 'mood_answer' %}" data-swipe="right">Yes <span aria-hidden="true">→</span></button>
-          <button type="submit" name="answer" value="done" class="outline secondary" hx-post="{% url 'mood_answer' %}" data-swipe="down"><span aria-hidden="true">↓</span> Done</button>
+          <button type="submit" name="answer" value="no" class="outline secondary" hx-post="{% url 'mood_answer' %}" data-swipe="left"><span aria-hidden="true">←</span> {% translate "Not now" %}</button>
+          <button type="submit" name="answer" value="unsure" class="outline secondary" hx-post="{% url 'mood_answer' %}" data-swipe="up"><span aria-hidden="true">↑</span> {% translate "Unsure" %}</button>
+          <button type="submit" name="answer" value="yes" hx-post="{% url 'mood_answer' %}" data-swipe="right">{% translate "Yes" %} <span aria-hidden="true">→</span></button>
+          <button type="submit" name="answer" value="done" class="outline secondary" hx-post="{% url 'mood_answer' %}" data-swipe="down"><span aria-hidden="true">↓</span> {% translate "Done" %}</button>
         </div>
       </form>
     {% elif results %}
-      <h2>New ideas</h2>
+      <h2>{% translate "New ideas" %}</h2>
       {% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
-      {% if added %}<p class="mood-note" role="status">Added “{{ added.title }}” to your To Watch list.</p>{% endif %}
+      {% if added %}<p class="mood-note" role="status">{% blocktranslate trimmed with title=added.title %}Added “{{ title }}” to your To Watch list.{% endblocktranslate %}</p>{% endif %}
       {% if ideas %}
         {# + puts a title on To Watch, and its ✓ takes it off again (the To Watch button of Search). #}
         {% url 'mood_quiz' as start %}
@@ -66,15 +67,15 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p>Nothing new fits this mood yet. Try again and answer a few more cards.</p>
+        <p>{% translate "Nothing new fits this mood yet. Try again and answer a few more cards." %}</p>
       {% endif %}
-      <p><a href="{% url 'mood_quiz' %}">Start again</a></p>
+      <p><a href="{% url 'mood_quiz' %}">{% translate "Start again" %}</a></p>
     {% else %}
-      <p>Swipe through a few titles to find what you feel like watching right now. Your answers are not saved: only + adds a title to your To Watch list.</p>
+      <p>{% translate "Swipe through a few titles to find what you feel like watching right now. Your answers are not saved: only + adds a title to your To Watch list." %}</p>
       <form method="post" action="{% url 'mood_answer' %}" class="mood-start" hx-target="#mood" hx-select="#mood" hx-swap="outerHTML">
         {% csrf_token %}
-        <button type="submit" name="kind" value="movie" class="outline secondary" hx-post="{% url 'mood_answer' %}">Movie</button>
-        <button type="submit" name="kind" value="series" class="outline secondary" hx-post="{% url 'mood_answer' %}">Series</button>
+        <button type="submit" name="kind" value="movie" class="outline secondary" hx-post="{% url 'mood_answer' %}">{% translate "Movie" context "one title" %}</button>
+        <button type="submit" name="kind" value="series" class="outline secondary" hx-post="{% url 'mood_answer' %}">{% translate "Series" context "one title" %}</button>
       </form>
     {% endif %}
     {% if collect %}

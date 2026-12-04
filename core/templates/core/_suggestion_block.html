@@ -1,3 +1,4 @@
+{% load i18n %}
 {# One block of suggestions (movies or series): a heading with ↻ "Show others", and either tiles or an error. #}
 {# `note` says why a block is not "for you" yet (too few ratings, or the daily update has not run). ↻ and its Undo #}
 {# answer with this block again, and htmx puts it in the place of the old one, so the other block does not change. #}
@@ -16,9 +17,9 @@
             hx-include="#suggestions-{{ block.kind }} > ul > li input[name=tmdb_id]" hx-disabled-elt="find button">
         {% csrf_token %}
         <input type="hidden" name="kind" value="{{ block.kind }}">
-        <button type="submit" class="show-others" title="Show others">
+        <button type="submit" class="show-others" title="{% translate "Show others" %}">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="visually-hidden">Show others</span>
+          <span class="visually-hidden">{% translate "Show others" %}</span>
         </button>
       </form>
       {% if block.undo %}
@@ -27,7 +28,7 @@
               hx-post="{% url 'suggestions_show_others_undo' %}" hx-target="closest .suggestion-block" hx-swap="outerHTML" hx-disabled-elt="find button">
           {% csrf_token %}
           <input type="hidden" name="kind" value="{{ block.kind }}">
-          <button type="submit" class="outline secondary">Undo</button>
+          <button type="submit" class="outline secondary">{% translate "Undo" %}</button>
         </form>
       {% endif %}
     </div>

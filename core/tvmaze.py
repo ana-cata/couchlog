@@ -4,6 +4,7 @@ import datetime
 
 import httpx
 from django.conf import settings
+from django.utils.translation import gettext as _
 
 TVMAZE_BASE_URL = 'https://api.tvmaze.com'
 
@@ -20,18 +21,18 @@ def _get(path, query=None):
     if settings.DEMO_MODE:
         # TVmaze is off in the public demo, so its ShareAlike licence does not come up there. The demo's Calendar uses
         # TMDB's dates only. Callers already treat this like TVmaze not answering.
-        raise TvmazeError('TVmaze is off in the demo.')
+        raise TvmazeError(_('TVmaze is off in the demo.'))
     try:
         # The lookup answers with a redirect to the show, so redirects are followed.
         response = httpx.get(TVMAZE_BASE_URL + path, params=query, follow_redirects=True, timeout=10)
     except httpx.HTTPError:
-        raise TvmazeError('Could not reach TVmaze. Check the internet connection and try again.') from None
+        raise TvmazeError(_('Could not reach TVmaze. Check the internet connection and try again.')) from None
 
     if response.status_code == 404:
-        raise TvmazeNotFound('TVmaze does not have that series.')
+        raise TvmazeNotFound(_('TVmaze does not have that series.'))
     if response.status_code != 200:
         # 429 is "too many questions": TVmaze allows 20 every 10 seconds.
-        raise TvmazeError(f'TVmaze answered with an error (code {response.status_code}). Try again later.')
+        raise TvmazeError(_('TVmaze answered with an error (code %(code)s). Try again later.') % {'code': response.status_code})
     return response.json()
 
 

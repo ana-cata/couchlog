@@ -1,3 +1,4 @@
+{% load i18n %}
 {# The button on a title: adds it to the To Watch list, or removes it. #}
 {# With `corner` (a tile in a grid) it is a small round + in the top-right corner of the poster, and a ✓ once the title #}
 {# is on the list. Without it (a title's own page) it is a small button with words under the poster. The form sends #}
@@ -10,7 +11,7 @@
     {# A tile whose title is already in one of my lists, other than To Watch: the same check, with nothing to press. #}
     <span class="corner-button on-list">
       {% include 'core/_check_icon.html' %}
-      <span class="visually-hidden">{% if dropped %}In your Dropped list{% elif started %}In your Series lists{% else %}In your History{% endif %}</span>
+      <span class="visually-hidden">{% if dropped %}{% translate "In your Dropped list" %}{% elif started %}{% translate "In your Series lists" %}{% else %}{% translate "In your History" %}{% endif %}</span>
     </span>
   {% elif dropped %}
     {# A dropped series' own page has no button: "Bring back" is under the poster. #}
@@ -29,21 +30,21 @@
     {% if corner %}
       <input type="hidden" name="corner" value="1">
       {# The words are there for screen readers and for the hover hint, and cannot be seen: the picture says it. #}
-      <button type="submit" class="corner-button{% if on_list %} on-list{% endif %}" title="{% if on_list %}Remove from To Watch{% else %}Add to To Watch{% endif %}">
+      <button type="submit" class="corner-button{% if on_list %} on-list{% endif %}" title="{% if on_list %}{% translate "Remove from To Watch" %}{% else %}{% translate "Add to To Watch" %}{% endif %}">
         {% if on_list %}
           {% include 'core/_check_icon.html' %}
         {% else %}
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
         {% endif %}
         <span class="visually-hidden">
-          {% if on_list %}<span class="idle">Remove from To Watch</span><span class="busy">Removing…</span>
-          {% else %}<span class="idle">Add to To Watch</span><span class="busy">Adding…</span>{% endif %}
+          {% if on_list %}<span class="idle">{% translate "Remove from To Watch" %}</span><span class="busy">{% translate "Removing…" %}</span>
+          {% else %}<span class="idle">{% translate "Add to To Watch" %}</span><span class="busy">{% translate "Adding…" %}</span>{% endif %}
         </span>
       </button>
     {% else %}
       <button type="submit" class="outline secondary">
-        {% if on_list %}<span class="idle">Remove from To Watch</span><span class="busy">Removing…</span>
-        {% else %}<span class="idle">Add to To Watch</span><span class="busy">Adding…</span>{% endif %}
+        {% if on_list %}<span class="idle">{% translate "Remove from To Watch" %}</span><span class="busy">{% translate "Removing…" %}</span>
+        {% else %}<span class="idle">{% translate "Add to To Watch" %}</span><span class="busy">{% translate "Adding…" %}</span>{% endif %}
       </button>
     {% endif %}
   </form>

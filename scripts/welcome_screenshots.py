@@ -5,10 +5,13 @@ point at what you can press; the numbers match the list under the picture on the
 its own database first, then this script, as docs/welcome.md explains:
 
     uv run python scripts/welcome_screenshots.py http://127.0.0.1:8766
+    uv run python scripts/welcome_screenshots.py http://127.0.0.1:8766 pt
 
 It presses Try the demo, opens each page at phone width, draws the arrows on it and saves a picture of one part of it
 in core/static/core/welcome/. It also writes each picture's size into welcome.html, so the page keeps room for it while
-it loads. Uses Playwright, which the tests already need.
+it loads. With `pt` it first presses PT in the header and saves the Portuguese set in core/static/core/welcome/pt/
+(the welcome page shows it when the page is in Portuguese); the sizes in welcome.html stay the English ones. Uses
+Playwright, which the tests already need.
 """
 
 import re
@@ -24,6 +27,17 @@ WIDTH = 390  # a phone's width, in the page's pixels
 GAP = 12  # pixels of page kept around the part shown
 RED = '#ff3b3b'  # the arrows' red, the one exception to the palette (Identity/identity.md)
 NAVY = '#0a192f'
+
+# The words some arrows find their button by, in Portuguese (locale/pt_PT/LC_MESSAGES/django.po).
+PORTUGUESE_WORDS = {
+    'Add to To Watch': 'Adicionar a Para ver',
+    'Rate it or add a note': 'Avaliar ou escrever uma nota',
+    'Mark as not watched': 'Marcar como não visto',
+    'Stop watching': 'Deixar de ver',
+    'Finished': 'Terminadas',
+    'Save time zone': 'Guardar fuso horário',
+    'Log out': 'Sair',
+}
 
 # Each picture: the file, the address, the words typed in the search box (or None), the first and last part of the
 # page shown, and its arrows. An arrow is (number, what it points at, the side it comes from, where along that side
@@ -130,13 +144,22 @@ def arrow_points(box, side, at, length):
 def write_size(name, width, height):
     """Puts the picture's size (in the page's pixels) on its <img> in welcome.html, in place of the old one."""
     html = PAGE.read_text(encoding='utf-8')
-    tag = re.search(rf'<img [^>]*welcome/{re.escape(name)}[^>]*>', html).group(0)
+    tag = re.search(rf"<img [^>]*'{re.escape(name)}'[^>]*>", html).group(0)
     sized = re.sub(r' (width|height)="\d+"', '', tag).replace('<img ', f'<img width="{width}" height="{height}" ', 1)
     PAGE.write_text(html.replace(tag, sized), encoding='utf-8', newline='')
 
 
-def main(base):
-    OUT.mkdir(parents=True, exist_ok=True)
+def in_language(selector, language):
+    """A selector with the words it looks for in the pictures' language."""
+    if language == 'pt':
+        for english, portuguese in PORTUGUESE_WORDS.items():
+            selector = selector.replace(f'"{english}"', f'"{portuguese}"')
+    return selector
+
+
+def main(base, language='en'):
+    out = OUT / 'pt' if language == 'pt' else OUT
+    out.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         context = browser.new_context(
@@ -144,7 +167,9 @@ def main(base):
         )
         page = context.new_page()
         page.goto(base + '/login/')
-        page.click('text=Try the demo')
+        if language == 'pt':
+            page.click('.language-switch button[value=pt-pt]')
+        page.click('form[action$="/demo/start/"] button')
         page.wait_for_url('**/welcome/', timeout=120_000)
 
         for name, address, typed, first, last, arrows in PICTURES:
@@ -153,25 +178,29 @@ def main(base):
                 page.fill('input[type=search]', typed)
                 page.wait_for_selector('.results li:nth-child(2) img')
             page.wait_for_load_state('networkidle')
-            top = box_of(page, first)[1]
-            last_box = box_of(page, last)
+            top = box_of(page, in_language(first, language))[1]
+            last_box = box_of(page, in_language(last, language))
             bottom = last_box[1] + last_box[3]
             for number, selector, side, at, length in arrows:
-                head, tail = arrow_points(box_of(page, selector), side, at, length)
+                head, tail = arrow_points(box_of(page, in_language(selector, language)), side, at, length)
                 page.evaluate(DRAW, [number, head, tail])
                 top, bottom = min(top, tail[1] - 13), max(bottom, tail[1] + 13)
             height = round(bottom - top + 2 * GAP)
             page.screenshot(
-                path=OUT / name,
+                path=out / name,
                 type='jpeg',
                 quality=70,
                 full_page=True,
                 clip={'x': 0, 'y': top - GAP, 'width': WIDTH, 'height': height},
             )
-            write_size(name, WIDTH, height)
-            print('saved', OUT / name)
+            if language == 'en':
+                write_size(name, WIDTH, height)
+            print('saved', out / name)
         browser.close()
 
 
 if __name__ == '__main__':
-    main(sys.argv[1].rstrip('/') if len(sys.argv) > 1 else 'http://127.0.0.1:8766')
+    main(
+        sys.argv[1].rstrip('/') if len(sys.argv) > 1 else 'http://127.0.0.1:8766',
+        sys.argv[2] if len(sys.argv) > 2 else 'en',
+    )

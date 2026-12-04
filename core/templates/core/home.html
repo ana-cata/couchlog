@@ -1,10 +1,11 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 
 {% block content %}
   {# The way into the mood quiz (card #140). #}
-  <p class="mood-way-in"><a href="{% url 'mood_quiz' %}" role="button" class="outline">What should I watch?</a></p>
+  <p class="mood-way-in"><a href="{% url 'mood_quiz' %}" role="button" class="outline">{% translate "What should I watch?" %}</a></p>
 
-  <h1>News</h1>
+  <h1>{% translate "News" context "Home section" %}</h1>
 
   {# What comes out in the next days: only the banner and the days left, a link to the title. Nothing is saved here. #}
   {% if news %}
@@ -26,12 +27,18 @@
     </ul>
   {% else %}
     <p class="news-empty">
-      Nothing from your lists comes out in the next {{ news_days }} day{{ news_days|pluralize }}.
-      The <a href="{% url 'calendar' %}">Calendar</a> shows what's further ahead.
+      {% url 'calendar' as calendar_url %}
+      {% blocktranslate trimmed count days=news_days %}
+      Nothing from your lists comes out in the next {{ days }} day.
+      The <a href="{{ calendar_url }}">Calendar</a> shows what's further ahead.
+      {% plural %}
+      Nothing from your lists comes out in the next {{ days }} days.
+      The <a href="{{ calendar_url }}">Calendar</a> shows what's further ahead.
+      {% endblocktranslate %}
     </p>
   {% endif %}
 
-  <h1>Up Next</h1>
+  <h1>{% translate "Up Next" %}</h1>
 
   {# The next episode to watch of each series in Watching. A series with nothing left to watch is not here. #}
   <ul class="up-next">
@@ -41,7 +48,10 @@
   </ul>
   {# Shown only while the list has no card, so it also appears when the last card is checked off. #}
   <p class="up-next-empty">
-    Up Next shows the next episode of each series you're watching. <a href="{% url 'search' %}">Find a series</a>
+    {% url 'search' as search_url %}
+    {% blocktranslate trimmed %}
+    Up Next shows the next episode of each series you're watching. <a href="{{ search_url }}">Find a series</a>
     and mark an episode as watched to start.
+    {% endblocktranslate %}
   </p>
 {% endblock %}

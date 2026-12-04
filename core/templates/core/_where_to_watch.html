@@ -1,14 +1,15 @@
+{% load i18n %}
 {# The "Where to watch" line of a title's page (the where_to_watch view). It replaces the "loading…" line. #}
 {# The JustWatch credit that TMDB requires is on the About page (my decision, card #115). #}
 <p class="where-to-watch">
   <small>
     {% if error %}
-      Where to watch: {{ error }}
+      {% translate "Where to watch:" %} {{ error }}
     {% elif services %}
-      <strong>Where to watch</strong> in {{ country }}:
-      {% for group in services %}{% if not forloop.first %} · {% endif %}{{ group.label }} on {{ group.names|join:", " }}{% endfor %}
+      {% blocktranslate trimmed %}<strong>Where to watch</strong> in {{ country }}:{% endblocktranslate %}
+      {% for group in services %}{% if not forloop.first %} · {% endif %}{% blocktranslate trimmed with label=group.label names=group.names|join:", " %}{{ label }} on {{ names }}{% endblocktranslate %}{% endfor %}
     {% else %}
-      Not on any streaming service in {{ country }} yet.
+      {% blocktranslate trimmed %}Not on any streaming service in {{ country }} yet.{% endblocktranslate %}
     {% endif %}
   </small>
 </p>

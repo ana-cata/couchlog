@@ -5,22 +5,24 @@ from collections import Counter
 
 from django.db.models import IntegerField, Sum, Value
 from django.db.models.functions import Coalesce
+from django.utils.translation import gettext, gettext_lazy, ngettext_lazy
 
 from .models import Watch
+from .tmdb_words import genre_name
 
 # For the total as years, months, days, hours and minutes. It only has to give an idea, so a month is 30 days and a
 # year is 365 days.
 UNITS = (
-    ('year', 365 * 24 * 60),
-    ('month', 30 * 24 * 60),
-    ('day', 24 * 60),
-    ('hour', 60),
-    ('minute', 1),
+    (ngettext_lazy('%(count)d year', '%(count)d years', 'count'), 365 * 24 * 60),
+    (ngettext_lazy('%(count)d month', '%(count)d months', 'count'), 30 * 24 * 60),
+    (ngettext_lazy('%(count)d day', '%(count)d days', 'count'), 24 * 60),
+    (ngettext_lazy('%(count)d hour', '%(count)d hours', 'count'), 60),
+    (ngettext_lazy('%(count)d minute', '%(count)d minutes', 'count'), 1),
 )
 
 # The genre charts show this many genres, then one "Other" row with the rest and the titles that have no genre.
 GENRES_SHOWN = 8
-OTHER = 'Other'
+OTHER = gettext_lazy('Other')
 
 
 def minutes_watched(user):
@@ -47,8 +49,8 @@ def describe(minutes):
     for name, size in UNITS:
         count, minutes = divmod(minutes, size)
         if count:
-            parts.append(f'{count} {name}{"" if count == 1 else "s"}')
-    return ' '.join(parts) or '0 minutes'
+            parts.append(name % {'count': count})
+    return ' '.join(parts) or gettext('0 minutes')
 
 
 def minutes_by_genre(user):
@@ -105,6 +107,6 @@ def genre_chart(ranked):
     """The rows of one genre chart: the name, the time in short, and the bar's length in percent of the longest."""
     longest = max((minutes for _, minutes in ranked), default=0)
     return [
-        {'name': name, 'time': short(minutes), 'percent': max(1, round(minutes * 100 / longest))}
+        {'name': genre_name(name), 'time': short(minutes), 'percent': max(1, round(minutes * 100 / longest))}
         for name, minutes in ranked
     ]

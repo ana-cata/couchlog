@@ -1,3 +1,4 @@
+{% load i18n %}
 {# One episode of a series: its number, name and air date, and a round check button. #}
 {# Gray: not watched yet (press to mark it). Green: watched (press it again for another watch; the row then says #}
 {# "2×", "3×"...). A small "−" next to the green circle takes back the latest watch, and at zero the circle is gray. #}
@@ -8,9 +9,9 @@
 {# `oob` is set when the row comes back with a season or question answer: htmx then puts it in place of the row already on the page. #}
 <li id="episode-{{ episode.id }}"{% if oob %} hx-swap-oob="true"{% endif %}>
   <span class="episode-info">
-    <span>{{ episode.episode_number }}. {{ episode.name|default:"Untitled episode" }}{% if episode.watch_count > 1 %} <span class="watch-count" title="Watched {{ episode.watch_count }} times">{{ episode.watch_count }}×</span>{% endif %}</span>
+    <span>{{ episode.episode_number }}. {% if episode.name %}{{ episode.name }}{% else %}{% translate "Untitled episode" %}{% endif %}{% if episode.watch_count > 1 %} <span class="watch-count" title="{% blocktranslate trimmed with count=episode.watch_count %}Watched {{ count }} times{% endblocktranslate %}">{{ episode.watch_count }}×</span>{% endif %}</span>
     <small>
-      {% if not episode.air_date %}No air date yet{% elif episode.aired %}{{ episode.air_date|date:"j M Y" }}{% else %}Airs {{ episode.air_date|date:"j M Y" }}{% endif %}
+      {% if not episode.air_date %}{% translate "No air date yet" %}{% elif episode.aired %}{{ episode.air_date|date:_("j M Y") }}{% else %}{% blocktranslate trimmed with day=episode.air_date|date:_("j M Y") %}Airs {{ day }}{% endblocktranslate %}{% endif %}
     </small>
   </span>
   {% if episode.watch %}
@@ -22,9 +23,9 @@
         <input type="hidden" name="episode_id" value="{{ episode.id }}">
         <input type="hidden" name="next" value="{% url 'title' 'series' item.tmdb_id %}?season={{ episode.season_number }}#episode-{{ episode.id }}">
         {% if episode.watch_count > 1 %}
-          <button type="submit" class="take-back outline secondary" aria-label="Take back the latest watch of episode {{ episode.episode_number }}" title="Take back the latest watch ({{ episode.watch_count }}× now)">&minus;</button>
+          <button type="submit" class="take-back outline secondary" aria-label="{% blocktranslate trimmed with number=episode.episode_number %}Take back the latest watch of episode {{ number }}{% endblocktranslate %}" title="{% blocktranslate trimmed with count=episode.watch_count %}Take back the latest watch ({{ count }}× now){% endblocktranslate %}">&minus;</button>
         {% else %}
-          <button type="submit" class="take-back outline secondary" aria-label="Mark episode {{ episode.episode_number }} as not watched" title="Mark as not watched">&minus;</button>
+          <button type="submit" class="take-back outline secondary" aria-label="{% blocktranslate trimmed with number=episode.episode_number %}Mark episode {{ number }} as not watched{% endblocktranslate %}" title="{% translate "Mark as not watched" %}">&minus;</button>
         {% endif %}
       </form>
       <form method="post" action="{% url 'episode_watched_add' %}"
@@ -32,7 +33,7 @@
         {% csrf_token %}
         <input type="hidden" name="episode_id" value="{{ episode.id }}">
         <input type="hidden" name="next" value="{% url 'title' 'series' item.tmdb_id %}?season={{ episode.season_number }}#episode-{{ episode.id }}">
-        <button type="submit" class="check watched" aria-label="Watch episode {{ episode.episode_number }} again" title="Watched{% if episode.watch_count > 1 %} {{ episode.watch_count }}×{% endif %}. Press to count another time watched.">{% include 'core/_check_icon.html' %}</button>
+        <button type="submit" class="check watched" aria-label="{% blocktranslate trimmed with number=episode.episode_number %}Watch episode {{ number }} again{% endblocktranslate %}" title="{% if episode.watch_count > 1 %}{% blocktranslate trimmed with count=episode.watch_count %}Watched {{ count }}×. Press to count another time watched.{% endblocktranslate %}{% else %}{% translate "Watched. Press to count another time watched." %}{% endif %}">{% include 'core/_check_icon.html' %}</button>
       </form>
     </span>
   {% elif episode.aired %}
@@ -41,7 +42,7 @@
       {% csrf_token %}
       <input type="hidden" name="episode_id" value="{{ episode.id }}">
       <input type="hidden" name="next" value="{% url 'title' 'series' item.tmdb_id %}?season={{ episode.season_number }}#episode-{{ episode.id }}">
-      <button type="submit" class="check" aria-label="Mark episode {{ episode.episode_number }} as watched" title="Mark as watched">{% include 'core/_check_icon.html' %}</button>
+      <button type="submit" class="check" aria-label="{% blocktranslate trimmed with number=episode.episode_number %}Mark episode {{ number }} as watched{% endblocktranslate %}" title="{% translate "Mark as watched" %}">{% include 'core/_check_icon.html' %}</button>
     </form>
   {% endif %}
 </li>

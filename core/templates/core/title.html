@@ -1,10 +1,11 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 
 {% block title %}{% if item %}{{ item.title }} · {% endif %}Couchlog{% endblock %}
 
 {% block content %}
   {# Back goes to the page this one was opened from (core/static/core/back.js). The address is only for a page opened directly. #}
-  <p><a href="{% url 'search' %}" data-back>&larr; Back</a></p>
+  <p><a href="{% url 'search' %}" data-back>&larr; {% translate "Back" %}</a></p>
   {# The forms on this page (hx-boost) are sent in the background and the page is swapped in place, with no new history #}
   {# entry (hx-push-url="false"), so one press of Back is still one page back. Without JavaScript they reload the page. #}
 
@@ -14,9 +15,9 @@
     <div class="title-page">
       <div class="title-poster">
         {% if item.poster_url %}
-          <img class="poster" src="{{ item.poster_url }}" alt="Poster of {{ item.title }}">
+          <img class="poster" src="{{ item.poster_url }}" alt="{% blocktranslate trimmed with title=item.title %}Poster of {{ title }}{% endblocktranslate %}">
         {% else %}
-          <span class="poster no-poster">No poster</span>
+          <span class="poster no-poster">{% translate "No poster" %}</span>
         {% endif %}
         {% if item.kind == 'series' %}
           {# The whole series' bar, small, under the poster. The answer to a button replaces it by its id. #}
@@ -33,7 +34,7 @@
                 <input type="hidden" name="kind" value="series">
                 <input type="hidden" name="tmdb_id" value="{{ item.tmdb_id }}">
                 <input type="hidden" name="next" value="{{ next }}">
-                <button type="submit" class="outline secondary">Bring back</button>
+                <button type="submit" class="outline secondary">{% translate "Bring back" %}</button>
               </form>
             {% elif can_drop %}
               <form method="post" action="{% url 'series_drop' %}" hx-boost="true" hx-push-url="false">
@@ -41,18 +42,18 @@
                 <input type="hidden" name="kind" value="series">
                 <input type="hidden" name="tmdb_id" value="{{ item.tmdb_id }}">
                 <input type="hidden" name="next" value="{{ next }}">
-                <button type="submit" class="outline secondary">Stop watching</button>
+                <button type="submit" class="outline secondary">{% translate "Stop watching" %}</button>
               </form>
             {% endif %}
             {% if can_remove_all %}
               {# Not hx-boost: a plain form, so the browser's question comes first and the page then goes to Series → To Watch. #}
               <form method="post" action="{% url 'series_remove_all' %}"
-                    data-confirm="Remove “{{ item.title }}” from all your lists?{% if watch_total %} Its {{ watch_total }} watch{{ watch_total|pluralize:'es' }} will be deleted{% if rating %}, with your rating and note{% endif %}.{% elif rating %} Your rating and note will be deleted.{% endif %} You can undo for {{ undo_seconds }} seconds."
+                    data-confirm="{% blocktranslate trimmed with title=item.title %}Remove “{{ title }}” from all your lists?{% endblocktranslate %}{% if watch_total and rating %} {% blocktranslate trimmed count count=watch_total %}Its {{ count }} watch will be deleted, with your rating and note.{% plural %}Its {{ count }} watches will be deleted, with your rating and note.{% endblocktranslate %}{% elif watch_total %} {% blocktranslate trimmed count count=watch_total %}Its {{ count }} watch will be deleted.{% plural %}Its {{ count }} watches will be deleted.{% endblocktranslate %}{% elif rating %} {% translate "Your rating and note will be deleted." %}{% endif %} {% blocktranslate trimmed %}You can undo for {{ undo_seconds }} seconds.{% endblocktranslate %}"
                     onsubmit="return confirm(this.dataset.confirm)">
                 {% csrf_token %}
                 <input type="hidden" name="kind" value="series">
                 <input type="hidden" name="tmdb_id" value="{{ item.tmdb_id }}">
-                <button type="submit" class="outline secondary">Remove from all lists</button>
+                <button type="submit" class="outline secondary">{% translate "Remove from all lists" %}</button>
               </form>
             {% endif %}
           {% endif %}
@@ -64,7 +65,7 @@
         <h1>{{ item.title }}</h1>
         {# Year, kind, status, length and genres: the parts TMDB has (core/title_line.py). #}
         <p><small>{{ line }}</small></p>
-        <p>{{ item.overview|default:"TMDB has no description for this title." }}</p>
+        <p>{% if summary %}{{ summary }}{% else %}{% translate "TMDB has no description for this title." %}{% endif %}</p>
 
         {# My rating, with the Share icon beside it (the title's TMDB link, for a friend: _share.html). #}
         <div class="rating-and-share">
@@ -83,29 +84,29 @@
               <input type="hidden" name="tmdb_id" value="{{ item.tmdb_id }}">
               <input type="hidden" name="next" value="{{ next }}">
               <label>
-                {% if watches %}Watched again on{% else %}Watched on{% endif %}
+                {% if watches %}{% translate "Watched again on" %}{% else %}{% translate "Watched on" %}{% endif %}
                 <input type="date" name="watched_on" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}">
               </label>
               <label>
                 <input type="checkbox" name="date_unknown">
-                Date unknown
+                {% translate "Date unknown" %}
               </label>
-              <button type="submit"><span class="idle">{% if watches %}Watch again{% else %}Mark as watched{% endif %}</span><span class="busy">Saving…</span></button>
+              <button type="submit"><span class="idle">{% if watches %}{% translate "Watch again" %}{% else %}{% translate "Mark as watched" %}{% endif %}</span><span class="busy">{% translate "Saving…" %}</span></button>
             </form>
             {# Right after a watch of a film with no stars: the "How was it?" pop-up (_rate_offer.html). #}
             {% if offer %}{% include 'core/_rate_offer.html' %}{% endif %}
             {# Every watch with its date and its own button to take it back. With one watch that button is "Mark as not watched". #}
             {% if watches %}
-              <p><strong>Watched{% if watches|length > 1 %} {{ watches|length }} times{% endif %}</strong></p>
+              <p><strong>{% if watches|length > 1 %}{% blocktranslate trimmed with count=watches|length %}Watched {{ count }} times{% endblocktranslate %}{% else %}{% translate "Watched" %}{% endif %}</strong></p>
               <ul class="watch-list">
                 {% for watch in watches %}
                   <li>
-                    <span>{% if watch.watched_on %}on {{ watch.watched_on|date:"j M Y" }}{% else %}(date unknown){% endif %}</span>
+                    <span>{% if watch.watched_on %}{% blocktranslate trimmed with day=watch.watched_on|date:_("j M Y") %}on {{ day }}{% endblocktranslate %}{% else %}{% translate "(date unknown)" %}{% endif %}</span>
                     <form method="post" action="{% url 'watched_remove' %}" hx-boost="true" hx-push-url="false">
                       {% csrf_token %}
                       <input type="hidden" name="watch_id" value="{{ watch.id }}">
                       <input type="hidden" name="next" value="{{ next }}">
-                      <button type="submit" class="outline secondary">{% if watches|length > 1 %}Remove this watch{% else %}Mark as not watched{% endif %}</button>
+                      <button type="submit" class="outline secondary">{% if watches|length > 1 %}{% translate "Remove this watch" %}{% else %}{% translate "Mark as not watched" %}{% endif %}</button>
                     </form>
                   </li>
                 {% endfor %}
@@ -131,7 +132,7 @@
                 </ul>
               </details>
             {% empty %}
-              {% if not notice %}<p>No episodes announced yet. They'll show up here once they are.</p>{% endif %}
+              {% if not notice %}<p>{% translate "No episodes announced yet. They'll show up here once they are." %}</p>{% endif %}
             {% endfor %}
             {# The pop-up question after the first episode marked in a series. Empty until then. #}
             <div id="ask">{% if ask %}{% include 'core/_ask_earlier.html' %}{% endif %}</div>
@@ -142,7 +143,7 @@
         {# At the end of the page: the streaming services in my country, loaded once the page is shown #}
         {# (_where_to_watch.html replaces this line). #}
         <p class="where-to-watch" hx-get="{% url 'where_to_watch' item.kind item.tmdb_id %}" hx-trigger="load" hx-swap="outerHTML">
-          <small>Where to watch: loading…</small>
+          <small>{% translate "Where to watch: loading…" %}</small>
         </p>
       </div>
     </div>

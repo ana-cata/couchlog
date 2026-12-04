@@ -18,6 +18,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext_lazy
 
 from . import tmdb
 from .episodes import refresh_episodes
@@ -52,14 +53,14 @@ STARTED_SERIES = [
 # Series on the To Watch list.
 TO_WATCH_SERIES = [87108, 84773]  # Chernobyl, The Lord of the Rings: The Rings of Power (still airing)
 
-SEARCH_LIMIT = 'The demo allows {limit} searches an hour. Try again a little later.'
-CHANGE_LIMIT = (
+SEARCH_LIMIT = gettext_lazy('The demo allows {limit} searches an hour. Try again a little later.')
+CHANGE_LIMIT = gettext_lazy(
     'The demo allows {limit} changes a day, and this visit has used them all, so nothing was saved. '
     'Undo and the buttons that take something back still work.'
 )
-TMDB_LIMIT = 'The demo has asked TMDB as often as it may this hour. Try again later.'
-DEMO_FULL = 'The demo is full for today. Try again tomorrow.'
-SAMPLES_UNREACHABLE = 'The demo could not load its sample titles from TMDB. Try again in a minute.'
+TMDB_LIMIT = gettext_lazy('The demo has asked TMDB as often as it may this hour. Try again later.')
+DEMO_FULL = gettext_lazy('The demo is full for today. Try again tomorrow.')
+SAMPLES_UNREACHABLE = gettext_lazy('The demo could not load its sample titles from TMDB. Try again in a minute.')
 
 
 class DemoFull(Exception):
@@ -152,7 +153,7 @@ def _saved_title(kind, tmdb_id):
     title = Title.objects.filter(kind=kind, tmdb_id=tmdb_id).first()
     if title is None:
         details = tmdb.get_title(kind, tmdb_id)
-        keys = ('title', 'year', 'poster_url', 'backdrop_url', 'overview', 'runtime', 'genres')
+        keys = ('title', 'year', 'poster_url', 'backdrop_url', 'overview', 'overview_pt', 'runtime', 'genres')
         title, _ = Title.objects.get_or_create(kind=kind, tmdb_id=tmdb_id, defaults={key: details[key] for key in keys})
     return title
 

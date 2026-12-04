@@ -1,20 +1,21 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 
-{% block title %}Search · Couchlog{% endblock %}
+{% block title %}{% translate "Search" %} · Couchlog{% endblock %}
 
 {% block content %}
-  <h1>Search</h1>
+  <h1>{% translate "Search" %}</h1>
 
   {# Works without JavaScript too: Enter sends the form. With htmx, results appear as you type. #}
   <form action="{% url 'search' %}" method="get" role="search">
-    <input type="search" name="q" value="{{ query }}" placeholder="Search movies and series"
-           aria-label="Search movies and series" autocomplete="off" autofocus
+    <input type="search" name="q" value="{{ query }}" placeholder="{% translate "Search movies and series" %}"
+           aria-label="{% translate "Search movies and series" %}" autocomplete="off" autofocus
            hx-get="{% url 'search' %}" hx-trigger="input changed delay:400ms, search"
            hx-target="#results" hx-replace-url="true" hx-sync="this:replace" hx-indicator="#searching">
   </form>
 
   {# Only shown while htmx waits for the results (see couchlog.css), so a slow TMDB does not look like nothing happened. #}
-  <p id="searching" aria-busy="true">Searching…</p>
+  <p id="searching" aria-busy="true">{% translate "Searching…" %}</p>
 
   <div id="results" aria-live="polite">
     {% include 'core/_search_results.html' %}
