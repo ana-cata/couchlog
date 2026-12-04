@@ -39,7 +39,7 @@
         {# Open to everyone, so the TMDB credit is also reachable from the login page. #}
         <li><a href="{% url 'about' %}"{% if page == 'about' %} aria-current="page"{% endif %}>{% translate "About" %}</a></li>
         {# EN | PT (docs/language.md): the language in use is hot pink and bold, like the page you are on. #}
-        <li>
+        <li class="language">
           <form method="post" action="{% url 'set_language' %}" class="language-switch">
             {% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}">

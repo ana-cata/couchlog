@@ -99,6 +99,25 @@ def test_at_the_end_of_the_page_the_button_stays_clear_of_safaris_toolbar(live_s
     context.close()
 
 
+def test_on_a_phone_en_pt_sits_on_the_logo_s_row_so_the_bar_stays_two_rows(live_server, browser, respx_mock):
+    """The bar stays on screen while the page scrolls, so a third row for EN | PT would take room from every page."""
+    make_user()
+    respx_mock.get(MOVIE_URL).respond(json=MADE_UP_MOVIE)
+    context = browser.new_context(viewport={'width': 390, 'height': 400}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    log_in(page, live_server)
+    page.goto(live_server.url + '/movie/603/')
+
+    logo = page.get_by_role('link', name='Couchlog').bounding_box()
+    switch = page.get_by_role('button', name='English').bounding_box()
+    search = page.get_by_role('link', name='Search').bounding_box()
+    about = page.get_by_role('link', name='About').bounding_box()
+    assert logo['y'] < switch['y'] + switch['height'] / 2 < logo['y'] + logo['height']
+    assert switch['y'] + switch['height'] <= search['y']
+    assert about['y'] == search['y']
+    context.close()
+
+
 def test_the_list_of_watches_comes_after_the_button(db, respx_mock):
     respx_mock.get(MOVIE_URL).respond(json=MADE_UP_MOVIE)
     client = logged_in_client(db)

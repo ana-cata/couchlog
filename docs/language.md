@@ -2,7 +2,7 @@
 
 ## What it does
 
-- **EN | PT in the header,** right after About, on every page: the login page, the demo's Try the demo page and every page after signing in. The language in use is hot pink and bold, like the page you are on. Pressing the other one shows the same page again in that language. On a phone it sits on a small second row under the menu.
+- **EN | PT in the header,** right after About, on every page: the login page, the demo's Try the demo page and every page after signing in. The language in use is hot pink and bold, like the page you are on. Pressing the other one shows the same page again in that language. On a phone it moves up to the logo's row, at its right end, so the bar (which stays on screen while scrolling) does not get taller.
 - **English is the default** for everyone: every new account and every visitor. The language is never guessed from the browser.
 - **Portuguese is the Portuguese of Portugal** ("ecrã", "Pesquisar", "Guardar", "A ver"), not Brazil's.
 - **What changes:** everything Couchlog writes itself (the menu, every page, button, message, error, pop-up, the welcome page and its pictures, About, the mood quiz), dates and the countdown ("4 dez 2026", "Dezembro de 2026", "hoje", "amanhã", "daqui a 3 dias"), and TMDB's summaries, genres and a series' status ("Comédia", "Terminada").

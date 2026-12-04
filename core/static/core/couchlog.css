@@ -150,6 +150,21 @@ nav.tabs a {
     padding-inline: 0;
   }
 
+  /* EN | PT moves up to the logo's row, at its right end, which is empty on a phone. As a third row it made the bar,
+     which stays on screen while the page scrolls, too tall for a small phone. */
+  header nav {
+    position: relative;
+  }
+
+  header nav li.language {
+    position: absolute;
+    top: 0;
+    right: var(--pico-spacing);
+    height: 4.25rem;
+    display: flex;
+    align-items: center;
+  }
+
   /* Pico pulls each link outwards with a negative margin to make up for its padding, so both are set here. */
   header nav a:not(.logo) {
     margin-inline: 0;
