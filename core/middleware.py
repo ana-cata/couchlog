@@ -3,7 +3,9 @@ from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import translation
 from django.utils.cache import add_never_cache_headers
+from django.utils.translation import gettext as _
 
 from .cloudflare_access import (
     TOKEN_HEADER,
@@ -12,6 +14,7 @@ from .cloudflare_access import (
     on_cloudflare_address,
     verified_email,
 )
+from .language import language_of
 from .models import Profile
 
 
@@ -48,10 +51,12 @@ class CloudflareSignInMiddleware:
 
         try:
             if request.path.startswith(reverse('admin:index')):
-                raise SignInRefused('The admin page only opens from the home address.')
+                raise SignInRefused(_('The admin page only opens from the home address.'))
             request.user = account_for(verified_email(request.headers.get(TOKEN_HEADER, '')))
         except SignInRefused as refused:
-            return render(request, 'core/sign_in_refused.html', {'message': refused.message}, status=refused.status)
+            # Nobody is signed in, so the page is in this browser's language (LanguageMiddleware has not run yet).
+            with translation.override(language_of(request)):
+                return render(request, 'core/sign_in_refused.html', {'message': refused.message}, status=refused.status)
 
         # The username and password form is not used here, and someone with a token is already in.
         if request.path == reverse('login'):
@@ -74,6 +79,28 @@ class DemoMiddleware:
         return self.get_response(request)
 
 
+class LanguageMiddleware:
+    """Makes each page in the account's language, else this browser's, else English (core/language.py).
+
+    The language is switched back off after the page is made, so nothing outside a page (the daily task, a test) is
+    left in Portuguese by the page before it.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        language = language_of(request)
+        translation.activate(language)
+        request.LANGUAGE_CODE = language
+        try:
+            response = self.get_response(request)
+        finally:
+            translation.deactivate()
+        response.headers.setdefault('Content-Language', language)
+        return response
+
+
 class FirstStepsMiddleware:
     """A new account's first steps: the Profile page until it has chosen a time zone, then the welcome page once.
 
@@ -88,12 +115,13 @@ class FirstStepsMiddleware:
             reverse('profile'),
             reverse('logout'),
             reverse('welcome'),
+            reverse('set_language'),
         ):
             timezone, welcome_seen = (
                 Profile.objects.filter(user=request.user).values_list('timezone', 'welcome_seen').first() or ('', False)
             )
             if not timezone:
-                messages.info(request, 'Choose your time zone to continue.')
+                messages.info(request, _('Choose your time zone to continue.'))
                 return redirect('profile')
             if not welcome_seen:
                 return redirect('welcome')

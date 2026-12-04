@@ -17,6 +17,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext, gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.views.decorators.vary import vary_on_headers
@@ -54,6 +55,7 @@ from .forms import (
     TimeZoneForm,
     WatchedForm,
 )
+from .language import COOKIE_AGE, in_portuguese, is_known
 from .models import (
     TAG_NAME_MAX_LENGTH,
     DroppedSeries,
@@ -69,9 +71,20 @@ from .models import (
 )
 from .releases import news, refresh_movie, refresh_upcoming, upcoming
 from .suggestions import UNDO_SHOWN_FOR, show_others, suggest, undo_show_others
+from .summaries import summary
 from .time_spent import describe, genre_chart, minutes_by_genre, minutes_watched
 from .title_line import length, title_line
+from .tmdb_words import genre_name
 from .where_to_watch import country_of
+
+
+def _too_late():
+    return gettext('It is too late to undo removing “%(title)s”. You can add it again from Search.')
+
+
+def _tag_taken():
+    return gettext('You already have a tag called “%(name)s”.')
+
 
 # How old our saved episodes may get before opening a series page asks TMDB again.
 EPISODES_REFRESH_AFTER = timedelta(days=1)
@@ -142,7 +155,10 @@ def search(request):
 
 
 # The headings of the suggestion blocks: from the account's own taste, or popular titles (with a note saying why).
-SUGGESTION_HEADINGS = {'movie': ('Movies for you', 'Suggested movies'), 'series': ('Series for you', 'Suggested series')}
+SUGGESTION_HEADINGS = {
+    'movie': (gettext_lazy('Movies for you'), gettext_lazy('Suggested movies')),
+    'series': (gettext_lazy('Series for you'), gettext_lazy('Suggested series')),
+}
 
 
 def _suggestion_block(kind, work_out):
@@ -217,7 +233,9 @@ def suggestions_show_others_undo(request):
     kind = _posted_kind(request)
     undone = undo_show_others(request.user, kind)
     block = _suggestion_block(kind, lambda: suggest(request.user, kind, _today(request)))
-    problem = '' if undone else 'It is too late to undo that. Those suggestions come back later, at the end of the line.'
+    problem = '' if undone else gettext(
+        'It is too late to undo that. Those suggestions come back later, at the end of the line.'
+    )
     return _answer_block(request, block, problem)
 
 
@@ -275,6 +293,7 @@ def _mood_step(request, answer):
         context['results'] = True
     if context.get('card'):
         context['card_line'] = _card_line(context['card'])
+        context['card_summary'] = summary(context['card'])
     return render(request, 'core/mood.html', context)
 
 
@@ -285,10 +304,13 @@ CARD_GENRES = 2
 def _card_line(title):
     """The line under a quiz card's name: the year, the length and up to 2 genres, like '2010 · 2h 28min · Drama,
     Thriller' or '2019 · 30 min episodes · Comedy'."""
-    parts = [title.year or 'Year unknown']
+    parts = [title.year or gettext('Year unknown')]
     if title.runtime:
-        parts.append(f'{length(title.runtime)} episodes' if title.kind == 'series' else length(title.runtime))
-    genres = [genre['name'] for genre in title.genres or [] if genre.get('name')][:CARD_GENRES]
+        if title.kind == 'series':
+            parts.append(gettext('%(length)s episodes') % {'length': length(title.runtime)})
+        else:
+            parts.append(length(title.runtime))
+    genres = [genre_name(genre['name']) for genre in title.genres or [] if genre.get('name')][:CARD_GENRES]
     if genres:
         parts.append(', '.join(genres))
     return ' · '.join(parts)
@@ -307,6 +329,7 @@ def title(request, kind, tmdb_id):
     context = {
         'item': item,
         'line': title_line(kind, item['year'], '', item['runtime'], item['genres']),
+        'summary': summary(item),
         'on_list': on_list,
         'next': request.get_full_path(),
         **_rating_box(request, kind, tmdb_id),
@@ -330,7 +353,7 @@ def _movie_details(tmdb_id):
     which comes back after every button on it, does not wait for TMDB. Anything else is read from TMDB and not saved."""
     saved = Title.objects.filter(kind='movie', tmdb_id=tmdb_id).first()
     if saved and saved.runtime and saved.genres:
-        keys = ('kind', 'tmdb_id', 'title', 'year', 'poster_url', 'overview', 'runtime', 'genres')
+        keys = ('kind', 'tmdb_id', 'title', 'year', 'poster_url', 'overview', 'overview_pt', 'runtime', 'genres')
         return {key: getattr(saved, key) for key in keys}
     return tmdb.get_title('movie', tmdb_id)
 
@@ -352,7 +375,11 @@ def _series_page(request, tmdb_id):
         try:
             refresh_episodes(series)
         except tmdb.TmdbError as problem:
-            notice = f'{problem} Showing the episodes saved earlier.' if saved_at else str(problem)
+            notice = (
+                gettext('%(problem)s Showing the episodes saved earlier.') % {'problem': problem}
+                if saved_at
+                else str(problem)
+            )
 
     today = _today(request)
     watches = _watches_by_episode(request.user, title=series, episode__isnull=False)
@@ -377,6 +404,7 @@ def _series_page(request, tmdb_id):
     context = {
         'item': series,
         'line': title_line('series', series.year, series.status, series.runtime, series.genres),
+        'summary': summary(series),
         'on_list': on_list,
         'dropped': dropped,
         # "Stop watching" is only for a series I started (I marked an episode of it). One that is only on my To Watch
@@ -436,7 +464,7 @@ def _saved_title(kind, tmdb_id):
     title = Title.objects.filter(kind=kind, tmdb_id=tmdb_id).first()
     if title is None:
         details = tmdb.get_title(kind, tmdb_id)
-        keys = ('title', 'year', 'poster_url', 'backdrop_url', 'overview', 'runtime', 'genres')
+        keys = ('title', 'year', 'poster_url', 'backdrop_url', 'overview', 'overview_pt', 'runtime', 'genres')
         saved = {key: details[key] for key in keys}
         title, _ = Title.objects.get_or_create(kind=kind, tmdb_id=tmdb_id, defaults=saved)
     return title
@@ -546,9 +574,9 @@ def series_drop(request):
     series = _posted_series(request)
     _, created = DroppedSeries.objects.get_or_create(user=request.user, title=series)
     if created:
-        text = f'“{series.title}” is under Series → Dropped now. Bring it back any time.'
+        text = gettext('“%(title)s” is under Series → Dropped now. Bring it back any time.') % {'title': series.title}
     else:
-        text = f'“{series.title}” is already in your Dropped list.'
+        text = gettext('“%(title)s” is already in your Dropped list.') % {'title': series.title}
     return _redirect_back(request, text, True, 'series_dropped')
 
 
@@ -558,8 +586,10 @@ def series_bring_back(request):
     series = _posted_series(request)
     deleted, _ = DroppedSeries.objects.filter(user=request.user, title=series).delete()
     if not deleted:
-        return _redirect_back(request, f'“{series.title}” is not in your Dropped list.', False, 'series')
-    return _redirect_back(request, f'Brought “{series.title}” back. It is in its own tab again.', True, 'series')
+        text = gettext('“%(title)s” is not in your Dropped list.') % {'title': series.title}
+        return _redirect_back(request, text, False, 'series')
+    text = gettext('Brought “%(title)s” back. It is in its own tab again.') % {'title': series.title}
+    return _redirect_back(request, text, True, 'series')
 
 
 # What "Remove from all lists" deletes, in the order Undo writes it back (a To Watch entry points at a watch).
@@ -587,7 +617,8 @@ def series_remove_all(request):
     _forget_expired_removals(request.user)
     rows = _series_rows(request.user, series)
     if not rows:
-        return _redirect_back(request, f'“{series.title}” is not on any of your lists.', False, 'series')
+        text = gettext('“%(title)s” is not on any of your lists.') % {'title': series.title}
+        return _redirect_back(request, text, False, 'series')
     with transaction.atomic():
         RemovedSeries.objects.update_or_create(
             user=request.user,
@@ -596,7 +627,7 @@ def series_remove_all(request):
         )
         for model in reversed(REMOVED_WITH_A_SERIES):
             model.objects.filter(user=request.user, title=series).delete()
-    text = f'Removed “{series.title}” from all your lists, with its history.'
+    text = gettext('Removed “%(title)s” from all your lists, with its history.') % {'title': series.title}
     return _redirect_back(request, text, True, 'series')
 
 
@@ -606,20 +637,21 @@ def series_remove_all_undo(request):
     series = _posted_series(request)
     copy = RemovedSeries.objects.filter(user=request.user, title=series).first()
     if copy is None:
-        return _redirect_back(request, 'There is nothing to undo for that series.', False, 'series')
+        return _redirect_back(request, gettext('There is nothing to undo for that series.'), False, 'series')
     if copy.removed_at < timezone.now() - UNDO_WINDOW:
         copy.delete()
-        text = f'It is too late to undo removing “{series.title}”. You can add it again from Search.'
+        text = _too_late() % {'title': series.title}
         return _redirect_back(request, text, False, 'series')
     if _series_rows(request.user, series):
         # Putting the old rows back on top of new ones would overwrite what happened since.
-        text = f'“{series.title}” was changed since it was removed, so it was not put back.'
+        text = gettext('“%(title)s” was changed since it was removed, so it was not put back.') % {'title': series.title}
         return _redirect_back(request, text, False, 'series')
     with transaction.atomic():
         for row in serializers.deserialize('json', copy.rows):
             row.save()
         copy.delete()
-    return _redirect_back(request, f'Put “{series.title}” back on all your lists, with its history.', True, 'series')
+    text = gettext('Put “%(title)s” back on all your lists, with its history.') % {'title': series.title}
+    return _redirect_back(request, text, True, 'series')
 
 
 # Only the "Recently removed" block of one section, which its To Watch screen asks for when time runs out.
@@ -732,7 +764,8 @@ def to_watch_add(request):
         return _answer(request, kind, tmdb_id, False, str(problem), ok=False)
 
     if not _put_on_list(request.user, title):
-        return _answer(request, kind, tmdb_id, True, f'“{title.title}” is already on your To Watch list.')
+        text = gettext('“%(title)s” is already on your To Watch list.') % {'title': title.title}
+        return _answer(request, kind, tmdb_id, True, text)
 
     # A movie's dates are one quick call, so they are collected now. A series needs a call per season, which can take
     # seconds: with htmx the series is on the list at once and the button asks for the rest right after
@@ -740,7 +773,8 @@ def to_watch_add(request):
     later = title.kind == 'series' and bool(request.headers.get('HX-Request'))
     if not later:
         _collect_dates(title)
-    return _answer(request, kind, tmdb_id, True, f'Added “{title.title}” to your To Watch list.', collect=later)
+    text = gettext('Added “%(title)s” to your To Watch list.') % {'title': title.title}
+    return _answer(request, kind, tmdb_id, True, text, collect=later)
 
 
 @require_POST
@@ -764,7 +798,7 @@ def to_watch_remove(request):
     kind, tmdb_id = _posted_title(request)
     item = _my_item(request, kind, tmdb_id).filter(removed_at=None).first()
     if item is None:
-        return _answer(request, kind, tmdb_id, False, 'That title is not on your To Watch list.', ok=False)
+        return _answer(request, kind, tmdb_id, False, gettext('That title is not on your To Watch list.'), ok=False)
     # Only marked as removed, not erased, so Undo can bring it back as it was.
     item.removed_at = timezone.now()
     item.save(update_fields=['removed_at'])
@@ -778,14 +812,15 @@ def to_watch_undo(request):
     # A title that left because it was watched is brought back by "Mark as not watched", not here.
     item = _my_item(request, kind, tmdb_id).exclude(removed_at=None).filter(removed_by_watch=None).first()
     if item is None:
-        return _answer(request, kind, tmdb_id, False, 'There is nothing to undo for that title.', ok=False)
+        return _answer(request, kind, tmdb_id, False, gettext('There is nothing to undo for that title.'), ok=False)
     if item.removed_at < timezone.now() - UNDO_WINDOW:
-        text = f'It is too late to undo removing “{item.title.title}”. You can add it again from Search.'
+        text = _too_late() % {'title': item.title.title}
         return _answer(request, kind, tmdb_id, False, text, ok=False)
     # The date added was never touched, so the title returns to its old place in the list.
     item.removed_at = None
     item.save(update_fields=['removed_at'])
-    return _answer(request, kind, tmdb_id, True, f'Put “{item.title.title}” back on your To Watch list.')
+    text = gettext('Put “%(title)s” back on your To Watch list.') % {'title': item.title.title}
+    return _answer(request, kind, tmdb_id, True, text)
 
 
 def _my_rating(request, kind, tmdb_id):
@@ -850,15 +885,15 @@ def _with_my_rating(user, titles):
 
 # The rating filter of the lists (feature 18): a number keeps the titles I gave at least that many stars.
 RATING_FILTERS = (
-    ('5', '5 stars'),
-    ('4', '4 stars or more'),
-    ('3', '3 stars or more'),
-    ('2', '2 stars or more'),
-    ('1', '1 star or more'),
-    ('none', 'Not rated'),
+    ('5', gettext_lazy('5 stars')),
+    ('4', gettext_lazy('4 stars or more')),
+    ('3', gettext_lazy('3 stars or more')),
+    ('2', gettext_lazy('2 stars or more')),
+    ('1', gettext_lazy('1 star or more')),
+    ('none', gettext_lazy('Not rated')),
 )
 # The sorts of the lists besides their own order, which is the default.
-YEAR_SORTS = (('newest', 'Year, newest first'), ('oldest', 'Year, oldest first'))
+YEAR_SORTS = (('newest', gettext_lazy('Year, newest first')), ('oldest', gettext_lazy('Year, oldest first')))
 
 
 def _chosen(value, allowed):
@@ -877,7 +912,7 @@ def _filtered(request, rows, title_of=lambda row: row):
     genres = {}
     for row in rows:
         for genre in title_of(row).genres:
-            genres.setdefault(str(genre['id']), genre['name'])
+            genres.setdefault(str(genre['id']), genre_name(genre['name']))
     tags = list(_my_tags(request.user))
 
     genre = _chosen(request.GET.get('genre'), genres)
@@ -935,7 +970,7 @@ def rating_save(request):
 
     rating = _my_rating(request, kind, tmdb_id)
     if (stars, note) == ((rating.stars, rating.note) if rating else (None, '')):
-        return _redirect_back(request, 'Nothing changed, so nothing was saved.', True, 'search')
+        return _redirect_back(request, gettext('Nothing changed, so nothing was saved.'), True, 'search')
 
     try:
         title = _saved_title(kind, tmdb_id)
@@ -948,17 +983,19 @@ def rating_save(request):
     with transaction.atomic():
         rating, _ = Rating.objects.get_or_create(user=request.user, title=title)
         if stars != rating.stars:
-            said.append('rating saved' if stars else 'rating removed')
+            said.append(gettext('rating saved') if stars else gettext('rating removed'))
         if note != rating.note:
-            said.append('note saved' if note else 'note removed')
+            said.append(gettext('note saved') if note else gettext('note removed'))
         if stars or note:
             rating.stars, rating.note = stars, note
             rating.save()
         else:
             rating.delete()
     if not said:
-        return _redirect_back(request, 'Nothing changed, so nothing was saved.', True, 'search')
-    return _redirect_back(request, ' and '.join(said).capitalize() + '.', True, 'search')
+        return _redirect_back(request, gettext('Nothing changed, so nothing was saved.'), True, 'search')
+    if len(said) == 2:
+        said = [gettext('%(first)s and %(second)s') % {'first': said[0], 'second': said[1]}]
+    return _redirect_back(request, said[0].capitalize() + '.', True, 'search')
 
 
 def _my_tags(user):
@@ -1022,7 +1059,7 @@ def tag_create(request):
     if problem:
         return _back_to_tags(request, problem, 'profile')
     if existing := _tag_named(request.user, name):
-        return _back_to_tags(request, f'You already have a tag called “{existing.name}”.', 'profile')
+        return _back_to_tags(request, _tag_taken() % {'name': existing.name}, 'profile')
     Tag.objects.create(user=request.user, name=name)
     return _back_to_tags(request, '', 'profile')
 
@@ -1035,7 +1072,7 @@ def tag_rename(request):
     if problem:
         return _back_to_tags(request, problem, 'profile')
     if other := _tag_named(request.user, name, but=tag):
-        return _back_to_tags(request, f'You already have a tag called “{other.name}”.', 'profile')
+        return _back_to_tags(request, _tag_taken() % {'name': other.name}, 'profile')
     if name != tag.name:
         tag.name = name
         tag.save(update_fields=['name'])
@@ -1133,7 +1170,9 @@ def watched_add(request):
     # Right after watching, the page offers to rate it, unless it already has stars.
     if not _has_stars(request.user, title):
         _remember_offer(request, title)
-    text = f'Added another watch of “{title.title}”.' if again else f'Marked “{title.title}” as watched.'
+    text = (gettext('Added another watch of “%(title)s”.') if again else gettext('Marked “%(title)s” as watched.')) % {
+        'title': title.title
+    }
     return _redirect_back(request, text, True, 'history')
 
 
@@ -1191,7 +1230,7 @@ def _season_info(number, episodes):
     counted = [] if number == 0 else episodes
     return {
         'number': number,
-        'name': 'Specials' if number == 0 else f'Season {number}',
+        'name': gettext('Specials') if number == 0 else gettext('Season %(number)s') % {'number': number},
         'episodes': episodes,
         'progress_id': f'progress-season-{number}',
         'watched_count': sum(1 for episode in counted if episode.watch),
@@ -1311,15 +1350,17 @@ def episode_watched_add(request):
     today = _today(request)
 
     if episode.air_date is None:
-        return _answer_episode(request, episode, f'{name} has no air date yet, so it cannot be marked.', False)
+        text = gettext('%(name)s has no air date yet, so it cannot be marked.') % {'name': name}
+        return _answer_episode(request, episode, text, False)
     if episode.air_date > today:
-        return _answer_episode(request, episode, f'{name} has not aired yet, so it cannot be marked.', False)
+        text = gettext('%(name)s has not aired yet, so it cannot be marked.') % {'name': name}
+        return _answer_episode(request, episode, text, False)
     watched_before = Watch.objects.filter(user=request.user, episode=episode).exists()
     if watched_before and (request.POST.get('up_next') or request.POST.get('only_this')):
         # Pressing the circle of an episode that is already watched counts as another time watched. But Home's
         # check and the question's "No, only this one" are about marking it for the first time, so on one of them
         # that is out of date (the episode was marked in another tab) nothing is added.
-        return _answer_episode(request, episode, f'{name} is already marked as watched.')
+        return _answer_episode(request, episode, gettext('%(name)s is already marked as watched.') % {'name': name})
     if not watched_before and not request.POST.get('only_this'):
         question = _question(request, episode, today)
         if question and request.POST.get('up_next'):
@@ -1336,7 +1377,8 @@ def episode_watched_add(request):
     offer = not watched_before and not from_home and _offer_for_series(request, episode.title, [episode])
     # On the Home page the card changing to the next episode is feedback for the browser with htmx.
     # Without htmx the page reloads, so it says what happened.
-    return _answer_episode(request, episode, f'Marked {name} as watched.' if from_home else '', offer=offer)
+    text = gettext('Marked %(name)s as watched.') % {'name': name} if from_home else ''
+    return _answer_episode(request, episode, text, offer=offer)
 
 
 @require_POST
@@ -1351,7 +1393,7 @@ def watched_remove(request):
         if request.headers.get('HX-Request') and 'episode_id' in request.POST:
             # An episode button on a page that is out of date (undone in another tab): show the row as it is now.
             return _episode_row(request, _posted_episode(request))
-        return _redirect_back(request, 'That watch is not in your history.', False, 'history')
+        return _redirect_back(request, gettext('That watch is not in your history.'), False, 'history')
 
     with transaction.atomic():
         # A film can be watched more than once, and this takes back only this watch. If it took the title off To
@@ -1380,11 +1422,11 @@ def watched_remove(request):
         # No message: the button turning gray (or the count going down) says it.
         return _answer_episode(request, watch.episode)
     if others.exists():
-        text = f'Removed one watch of “{watch.title.title}”.'
+        text = gettext('Removed one watch of “%(title)s”.') % {'title': watch.title.title}
     else:
-        text = f'Marked “{watch.title.title}” as not watched.'
+        text = gettext('Marked “%(title)s” as not watched.') % {'title': watch.title.title}
     if back_on_list:
-        text += ' It is back on your To Watch list.'
+        text += ' ' + gettext('It is back on your To Watch list.')
     return _redirect_back(request, text, True, 'history')
 
 
@@ -1485,14 +1527,44 @@ def episodes_watched_up_to(request):
         raise BadRequest  # specials are not in that order, and the page offers no question for them
     name = _short_name(episode)
     if episode.air_date is None:
-        text = f'{name} has no air date yet, so nothing can be marked up to it.'
+        text = gettext('%(name)s has no air date yet, so nothing can be marked up to it.') % {'name': name}
         return _answer_changed(request, episode.title, [], text, ok=False)
     if episode.air_date > _today(request):
-        text = f'{name} has not aired yet, so nothing can be marked up to it.'
+        text = gettext('%(name)s has not aired yet, so nothing can be marked up to it.') % {'name': name}
         return _answer_changed(request, episode.title, [], text, ok=False)
     _, skipped = skipped_episodes(request.user, episode, _today(request))
     marked = mark_episodes(request.user, [*skipped, episode], _today(request))
     return _answer_changed(request, episode.title, marked, offer=_offer_for_series(request, episode.title, marked))
+
+
+# The EN | PT switch in the header is on every page, the login page too.
+@login_not_required
+@require_POST
+def set_language(request):
+    """Change the language of the pages (docs/language.md): saved on the account when signed in, and in this browser
+    always. Pressing the other language is the undo. Then back to the page it was pressed on."""
+    language = request.POST.get('language', '')
+    if not is_known(language):
+        raise BadRequest('Unknown language.')
+    if request.user.is_authenticated:
+        # A row made here is a new account's first sign-in, like on the Profile page.
+        profile, _ = Profile.objects.get_or_create(user=request.user, defaults={'welcome_seen': False})
+        profile.language = language
+        profile.save(update_fields=['language'])
+    next_url = request.POST.get('next', '')
+    # Only come back to a page of this site, never to an address someone slipped into the form.
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        next_url = reverse('home')
+    response = redirect(next_url)
+    response.set_cookie(
+        settings.LANGUAGE_COOKIE_NAME,
+        language,
+        max_age=COOKIE_AGE,
+        secure=request.is_secure(),
+        httponly=True,
+        samesite='Lax',
+    )
+    return response
 
 
 # Nothing private on this page, and the TMDB credit should be visible to everyone.
@@ -1508,7 +1580,9 @@ def welcome(request):
     here once (by FirstStepsMiddleware) and never again by itself. About links to it to read it again."""
     if request.user.is_authenticated:
         Profile.objects.filter(user=request.user, welcome_seen=False).update(welcome_seen=True)
-    return render(request, 'core/welcome.html')
+    # The pictures show the pages in the page's own language (scripts/welcome_screenshots.py takes both sets).
+    pictures = 'core/welcome/pt/' if in_portuguese() else 'core/welcome/'
+    return render(request, 'core/welcome.html', {'pictures': pictures})
 
 
 @login_not_required
@@ -1553,7 +1627,7 @@ def profile(request):
         if form.is_valid():
             profile.timezone = form.cleaned_data['timezone']
             profile.save()
-            messages.success(request, 'Time zone saved.')
+            messages.success(request, gettext('Time zone saved.'))
             # A new account's next step after its time zone is the welcome page.
             return redirect('profile' if profile.welcome_seen else 'welcome')
     else:

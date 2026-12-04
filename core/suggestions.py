@@ -19,6 +19,7 @@ from datetime import timedelta
 from django.db import transaction
 from django.db.models import Max, Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy
 
 from . import taste, tmdb
 from .models import (
@@ -50,8 +51,10 @@ TOP_TRAITS = {'genre': 3, 'keyword': 5, 'person': 3}
 UNDO_SHOWN_FOR = 2
 UNDO_ACCEPTED = timedelta(seconds=5)
 
-FEW_SIGNALS = 'Rate a few titles to make these yours.'
-NOT_FOUND_YET = 'Suggestions from your own taste are worked out once a day: they will be here after the next update.'
+FEW_SIGNALS = gettext_lazy('Rate a few titles to make these yours.')
+NOT_FOUND_YET = gettext_lazy(
+    'Suggestions from your own taste are worked out once a day: they will be here after the next update.'
+)
 
 
 
@@ -238,7 +241,7 @@ def _saved_with_details(kind, found):
     title = Title.objects.filter(kind=kind, tmdb_id=found['tmdb_id']).first()
     if title is None:
         details = tmdb.get_details(kind, found['tmdb_id'])
-        keys = ('title', 'year', 'poster_url', 'backdrop_url', 'overview', 'runtime', *DETAIL_FIELDS)
+        keys = ('title', 'year', 'poster_url', 'backdrop_url', 'overview', 'overview_pt', 'runtime', *DETAIL_FIELDS)
         saved = {key: details[key] for key in keys}
         title, _ = Title.objects.get_or_create(
             kind=kind, tmdb_id=found['tmdb_id'], defaults={**saved, 'details_saved_at': timezone.now()}

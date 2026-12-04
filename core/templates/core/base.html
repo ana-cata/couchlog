@@ -1,6 +1,7 @@
-{% load static %}<!doctype html>
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
 {# Always dark: without data-theme, Pico follows the computer's light or dark setting. #}
-<html lang="en" data-theme="dark">
+<html lang="{% if LANGUAGE_CODE == 'pt-pt' %}pt-PT{% else %}en{% endif %}" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,14 +30,24 @@
       {% with page=request.resolver_match.url_name %}
       <ul>
         {% if user.is_authenticated %}
-          <li><a href="{% url 'search' %}"{% if page == 'search' %} aria-current="page"{% endif %}>Search</a></li>
-          <li><a href="{% url 'movies' %}"{% if page == 'movies' or page == 'history' %} aria-current="page"{% endif %}>Movies</a></li>
-          <li><a href="{% url 'series_watching' %}"{% if page == 'series' or page == 'series_watching' or page == 'series_finished' or page == 'series_dropped' %} aria-current="page"{% endif %}>Series</a></li>
-          <li><a href="{% url 'calendar' %}"{% if page == 'calendar' %} aria-current="page"{% endif %}>Calendar</a></li>
-          <li><a href="{% url 'profile' %}"{% if page == 'profile' %} aria-current="page"{% endif %}>Profile</a></li>
+          <li><a href="{% url 'search' %}"{% if page == 'search' %} aria-current="page"{% endif %}>{% translate "Search" %}</a></li>
+          <li><a href="{% url 'movies' %}"{% if page == 'movies' or page == 'history' %} aria-current="page"{% endif %}>{% translate "Movies" %}</a></li>
+          <li><a href="{% url 'series_watching' %}"{% if page == 'series' or page == 'series_watching' or page == 'series_finished' or page == 'series_dropped' %} aria-current="page"{% endif %}>{% translate "Series" %}</a></li>
+          <li><a href="{% url 'calendar' %}"{% if page == 'calendar' %} aria-current="page"{% endif %}>{% translate "Calendar" %}</a></li>
+          <li><a href="{% url 'profile' %}"{% if page == 'profile' %} aria-current="page"{% endif %}>{% translate "Profile" %}</a></li>
         {% endif %}
         {# Open to everyone, so the TMDB credit is also reachable from the login page. #}
-        <li><a href="{% url 'about' %}"{% if page == 'about' %} aria-current="page"{% endif %}>About</a></li>
+        <li><a href="{% url 'about' %}"{% if page == 'about' %} aria-current="page"{% endif %}>{% translate "About" %}</a></li>
+        {# EN | PT (docs/language.md): the language in use is hot pink and bold, like the page you are on. #}
+        <li>
+          <form method="post" action="{% url 'set_language' %}" class="language-switch">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" name="language" value="en" lang="en" title="English" aria-label="English"{% if LANGUAGE_CODE != 'pt-pt' %} aria-current="true"{% endif %}>EN</button>
+            <span aria-hidden="true">|</span>
+            <button type="submit" name="language" value="pt-pt" lang="pt-PT" title="Português" aria-label="Português"{% if LANGUAGE_CODE == 'pt-pt' %} aria-current="true"{% endif %}>PT</button>
+          </form>
+        </li>
       </ul>
       {% endwith %}
     </nav>
@@ -50,8 +61,8 @@
     {% if demo_mode %}
       {# On every page of the public demo (docs/demo.md). #}
       <p class="demo-banner">
-        This is a demo of Couchlog. Everything in it is erased regularly.
-        <a href="{{ demo_repo_url }}" target="_blank" rel="noopener">See the code on GitHub</a>.
+        {% translate "This is a demo of Couchlog. Everything in it is erased regularly." %}
+        <a href="{{ demo_repo_url }}" target="_blank" rel="noopener">{% translate "See the code on GitHub" %}</a>.
       </p>
     {% endif %}
     {% for message in messages %}

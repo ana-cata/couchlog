@@ -9,6 +9,8 @@ import datetime
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from . import tmdb, tvmaze
 from .episodes import dropped_series, series_tabs
@@ -64,12 +66,12 @@ def _episodes_text(episodes):
     """What a series' episodes of one day are called: 'S2E4 · Name', or 'S2E1–E8 · 8 episodes' for several."""
     first, last = episodes[0], episodes[-1]
     if len(episodes) == 1:
-        return f'S{first.season_number}E{first.episode_number} · {first.name or "Untitled episode"}'
+        return f'S{first.season_number}E{first.episode_number} · {first.name or _("Untitled episode")}'
     if first.season_number == last.season_number:
         span = f'S{first.season_number}E{first.episode_number}–E{last.episode_number}'
     else:
         span = f'S{first.season_number}E{first.episode_number} – S{last.season_number}E{last.episode_number}'
-    return f'{span} · {len(episodes)} episodes'
+    return f'{span} · ' + _('%(count)s episodes') % {'count': len(episodes)}
 
 
 def upcoming(user, today, zone):
@@ -86,7 +88,7 @@ def upcoming(user, today, zone):
       into a day in `zone` (the account's own time zone) like "today" is. A date TMDB does not have yet is not
       there, so a movie with neither is left out.
     """
-    watching, _ = series_tabs(user, today)
+    watching, _finished = series_tabs(user, today)
     listed = Title.objects.filter(id__in=ToWatchItem.objects.filter(user=user, removed_at=None).values('title'))
     to_watch_series = listed.filter(kind='series').exclude(id__in=dropped_series(user))
     series_ids = {series.id for series in watching} | set(to_watch_series.values_list('id', flat=True))
@@ -124,7 +126,7 @@ def upcoming(user, today, zone):
         days.setdefault(day, []).append({'title': series, 'text': _episodes_text(episodes)})
 
     for movie in listed.filter(kind='movie'):
-        for moment, text in ((movie.cinema_at, 'In cinemas'), (movie.streaming_at, 'Streaming release')):
+        for moment, text in ((movie.cinema_at, _('In cinemas')), (movie.streaming_at, _('Streaming release'))):
             if moment is None:
                 continue
             day = moment.astimezone(zone).date()
@@ -144,10 +146,10 @@ def countdown_label(day, today):
     """
     days = (day - today).days
     if days == 0:
-        return 'today'
+        return _('today')
     if days == 1:
-        return 'tomorrow'
-    return f'in {days} days'
+        return _('tomorrow')
+    return ngettext('in %(days)s day', 'in %(days)s days', days) % {'days': days}
 
 
 def news(user, today, zone):

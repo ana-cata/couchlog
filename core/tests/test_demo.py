@@ -328,7 +328,7 @@ def test_tmdb_not_answering_shows_a_friendly_message_and_makes_no_account(settin
     _, response = start()
 
     assert response.status_code == 200
-    assert demo.SAMPLES_UNREACHABLE in response.content.decode()
+    assert str(demo.SAMPLES_UNREACHABLE) in response.content.decode()
     assert User.objects.count() == 0
     assert not DemoEvent.objects.filter(kind=DemoEvent.Kind.ACCOUNT).exists()
 
@@ -452,7 +452,7 @@ def test_tmdb_requests_past_the_hourly_limit_are_refused_with_a_friendly_message
 
     page = visitor.get('/search/', {'q': 'made-up'}).content.decode()
 
-    assert demo.TMDB_LIMIT in page
+    assert str(demo.TMDB_LIMIT) in page
     assert demo_on.call_count == asked
     clock.shift(datetime.timedelta(hours=1, seconds=1))
     assert 'Made-up Extra Movie' in visitor.get('/search/', {'q': 'made-up'}).content.decode()
@@ -466,7 +466,7 @@ def test_past_the_daily_accounts_the_demo_is_full(demo_on, settings, clock):
     visitor, response = start()
 
     assert 'The demo is full for today. Try again tomorrow.' in page and 'action="/demo/start/"' not in page
-    assert demo.DEMO_FULL in response.content.decode()
+    assert str(demo.DEMO_FULL) in response.content.decode()
     assert '_auth_user_id' not in visitor.session
     assert User.objects.count() == 1
     clock.shift(datetime.timedelta(hours=24, seconds=1))

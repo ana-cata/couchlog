@@ -63,6 +63,7 @@ urlpatterns = [
     path('watched/remove/', views.watched_remove, name='watched_remove'),
     path('<kind:kind>/<int:tmdb_id>/', views.title, name='title'),
     path('<kind:kind>/<int:tmdb_id>/where-to-watch/', views.where_to_watch, name='where_to_watch'),
+    path('language/', views.set_language, name='set_language'),
     path('about/', views.about, name='about'),
     path('welcome/', views.welcome, name='welcome'),
     path('profile/', views.profile, name='profile'),

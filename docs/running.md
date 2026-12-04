@@ -20,6 +20,17 @@ You need [uv](https://docs.astral.sh/uv/) (it installs Python and the packages).
 - `uv run pytest` runs the tests. They use made-up TMDB answers and a temporary database, never the real TMDB. One test opens a real (invisible) browser and walks through the app.
 - `uv run ruff check .` runs the lint (it looks for mistakes and untidy code).
 - `uv run python manage.py makemigrations` and `uv run python manage.py migrate` change the database tables. `makemigrations` writes a migration file (commit it); `migrate` applies it to your `db.sqlite3`. See [docs/data-model.md](data-model.md).
+- `uv run python manage.py translations` brings the Portuguese file up to date with the code (see [Translations](#translations)).
+
+## Translations
+
+Couchlog is in English and in Portuguese from Portugal ([docs/language.md](language.md)). Every sentence the app shows is marked for translation in the code, and its Portuguese is in `locale/pt_PT/LC_MESSAGES/django.po`. When a card adds or changes a sentence:
+
+1. `uv run python manage.py translations` finds every marked sentence, adds the new ones to `django.po` with an empty Portuguese line (`msgstr ""`), keeps the ones already translated, drops the ones no longer used, and lists what still has no Portuguese.
+2. Write the Portuguese on each empty `msgstr` line. Keep the `%(name)s` parts as they are: they are filled in by the app.
+3. Run the command again: it builds `django.mo`, the file Django reads. Commit both files.
+
+A test fails while a sentence has no Portuguese or `django.mo` is out of date. The command uses Babel, a development tool installed with the tests, so it works the same on Windows and Linux; the Pi and the demo only read the committed `django.mo`.
 
 ## Automatic checks
 
@@ -39,8 +50,9 @@ On the same Wi-Fi: add the PC's address to `DJANGO_ALLOWED_HOSTS` in `.env` (for
 
 ## Where things are
 
-- `docs/` (this folder) says what is built, one page per page of the app. For now: [docs/running.md](running.md) (this page), [docs/home.md](home.md) (Home and Up Next), [docs/profile.md](profile.md) (login and time zone), [docs/search.md](search.md) (search and title pages), [docs/to-watch.md](to-watch.md) (the Movies and Series sections and their To Watch lists), [docs/history.md](history.md) (marking a movie as watched, and History), [docs/series.md](series.md) (the series page, marking episodes and progress bars), [docs/calendar.md](calendar.md) (the Calendar of upcoming releases), [docs/about.md](about.md) (the TMDB credit), [docs/welcome.md](welcome.md) (the welcome page for a new account), [docs/deploying.md](deploying.md) (running in Docker, and the demo on Render), [docs/demo.md](demo.md) (the public demo), [docs/security-check.md](security-check.md) (how to run the security check again), [docs/messages.md](messages.md) (every empty, loading and error message) and [docs/data-model.md](data-model.md) (the database and its tables).
+- `docs/` (this folder) says what is built, one page per page of the app. For now: [docs/running.md](running.md) (this page), [docs/home.md](home.md) (Home and Up Next), [docs/profile.md](profile.md) (login and time zone), [docs/search.md](search.md) (search and title pages), [docs/to-watch.md](to-watch.md) (the Movies and Series sections and their To Watch lists), [docs/history.md](history.md) (marking a movie as watched, and History), [docs/series.md](series.md) (the series page, marking episodes and progress bars), [docs/calendar.md](calendar.md) (the Calendar of upcoming releases), [docs/about.md](about.md) (the TMDB credit), [docs/welcome.md](welcome.md) (the welcome page for a new account), [docs/language.md](language.md) (English or Portuguese), [docs/deploying.md](deploying.md) (running in Docker, and the demo on Render), [docs/demo.md](demo.md) (the public demo), [docs/security-check.md](security-check.md) (how to run the security check again), [docs/messages.md](messages.md) (every empty, loading and error message) and [docs/data-model.md](data-model.md) (the database and its tables).
 - `config/` holds the Django settings and the main list of addresses.
+- `locale/pt_PT/LC_MESSAGES/` holds the Portuguese: `django.po` (English and Portuguese side by side) and `django.mo` (built from it by `manage.py translations`).
 - `core/` is the first app: the Home page, login, Profile, search, title, Movies, Series, History, Calendar and About pages (`views.py`, `middleware.py`, `templates/core/`), the `Profile`, `Title`, `Episode`, `ToWatchItem` and `Watch` tables (`models.py`), the series logic (`episodes.py`), the calendar logic (`releases.py`), the TMDB code (`tmdb.py`) and the `tmdb_check`, `refresh_calendar` and `run_daily` commands.
-- `core/static/core/` holds Pico CSS 2.1.1 (the styling), htmx 2.0.11 (small page updates without reloading), Couchlog's own few styles (`couchlog.css`), Couchlog's logo, tab icon and phone home screen icon, the TMDB logo, and the welcome page's pictures (`welcome/`). They are saved in the project, so the app works without internet except for TMDB and its poster pictures.
+- `core/static/core/` holds Pico CSS 2.1.1 (the styling), htmx 2.0.11 (small page updates without reloading), Couchlog's own few styles (`couchlog.css`), Couchlog's logo, tab icon and phone home screen icon, the TMDB logo, and the welcome page's pictures (`welcome/`, and the Portuguese ones in `welcome/pt/`). They are saved in the project, so the app works without internet except for TMDB and its poster pictures.
 - `scripts/welcome_screenshots.py` takes the welcome page's pictures again from a demo copy (see [welcome.md](welcome.md)). It is not part of the app.

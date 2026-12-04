@@ -1,9 +1,10 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 
-{% block title %}{{ tab|capfirst }} · Series · Couchlog{% endblock %}
+{% block title %}{% if tab == 'watching' %}{% translate "Watching" %}{% elif tab == 'finished' %}{% translate "Finished" %}{% else %}{% translate "Dropped" %}{% endif %} · {% translate "Series" %} · Couchlog{% endblock %}
 
 {% block content %}
-  <h1>Series</h1>
+  <h1>{% translate "Series" %}</h1>
   {% include 'core/_section_tabs.html' %}
 
   {% if filters.listed %}
@@ -17,10 +18,13 @@
       </ul>
     </div>
   {% elif tab == 'watching' %}
-    <p>A series shows up here once you mark one of its episodes as watched. <a href="{% url 'search' %}">Search</a> for one you're watching.</p>
+    {% url 'search' as search_url %}
+    <p>{% blocktranslate trimmed %}A series shows up here once you mark one of its episodes as watched. <a href="{{ search_url }}">Search</a> for one you're watching.{% endblocktranslate %}</p>
   {% elif tab == 'finished' %}
-    <p>Series you've watched to the end land here. See what you're <a href="{% url 'series_watching' %}">Watching</a>.</p>
+    {% url 'series_watching' as watching_url %}
+    <p>{% blocktranslate trimmed %}Series you've watched to the end land here. See what you're <a href="{{ watching_url }}">Watching</a>.{% endblocktranslate %}</p>
   {% else %}
-    <p>A series you stop watching moves here. Its history is kept, and you can bring it back any time. See what you're <a href="{% url 'series_watching' %}">Watching</a>.</p>
+    {% url 'series_watching' as watching_url %}
+    <p>{% blocktranslate trimmed %}A series you stop watching moves here. Its history is kept, and you can bring it back any time. See what you're <a href="{{ watching_url }}">Watching</a>.{% endblocktranslate %}</p>
   {% endif %}
 {% endblock %}

@@ -1,3 +1,4 @@
+{% load i18n %}
 {# Your own stars and note for this title, on a movie's or a series' page. What is saved is shown in one thin box: the #}
 {# stars (light pink) with the score, and the note under them. The form is folded away so a long series page stays #}
 {# short (`_rating_edit.html`). It opens from the pencil, which sits right after the last words of the box: after the #}
@@ -11,15 +12,15 @@
     <div class="rating-card">
       {% if rating.stars %}
         <div class="rating-line">
-          <span class="visually-hidden">Your rating: </span>
+          <span class="visually-hidden">{% translate "Your rating:" %} </span>
           <span class="rating-stars" aria-hidden="true">{{ rating.stars_text }}</span>
-          <span class="rating-score">{{ rating.stars }} of 5</span>
+          <span class="rating-score">{% blocktranslate trimmed with stars=rating.stars %}{{ stars }} of 5{% endblocktranslate %}</span>
           {% if not rating.note %}{% include 'core/_rating_edit.html' %}{% endif %}
         </div>
       {% endif %}
       {% if rating.note %}
         <div class="rating-note">
-          <span class="visually-hidden">Your note: </span><span class="rating-note-text">{{ rating.note|linebreaksbr }}</span>
+          <span class="visually-hidden">{% translate "Your note:" %} </span><span class="rating-note-text">{{ rating.note|linebreaksbr }}</span>
           {% include 'core/_rating_edit.html' %}
         </div>
       {% endif %}

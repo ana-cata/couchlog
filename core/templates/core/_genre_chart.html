@@ -1,3 +1,4 @@
+{% load i18n %}
 {# One genre chart on Profile: a row per genre with its name, a bar as long as its share of the longest, and the time. #}
 {# The bar is only a picture of the time next to it, so screen readers skip it. #}
 <section class="genre-chart-section">
@@ -13,6 +14,6 @@
       {% endfor %}
     </ul>
   {% else %}
-    <p class="genre-empty"><small>Watch a {{ kind }} to see your genres here.</small></p>
+    <p class="genre-empty"><small>{% if kind == 'series' %}{% translate "Watch a series to see your genres here." %}{% else %}{% translate "Watch a movie to see your genres here." %}{% endif %}</small></p>
   {% endif %}
 </section>

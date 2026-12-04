@@ -306,7 +306,7 @@ def test_my_candidates_are_shown_best_first(logged_in_client, user, respx_mock):
     # only the genre in common: no real link.
     assert shown(page, 'movie') == [51, 50, 60]
     assert 'Movies for you' in page
-    assert FEW_SIGNALS not in page
+    assert str(FEW_SIGNALS) not in page
     # No series at all: that block is empty, so it has no heading, as before.
     assert 'Series for you' not in page
     assert 'Suggested series' not in page
@@ -449,7 +449,7 @@ def test_a_new_account_gets_the_popular_suggestions_and_a_note(logged_in_client,
     assert shown(page, 'movie') == [60, 61]
     assert 'Suggested movies' in page
     assert 'Movies for you' not in page
-    assert page.count(FEW_SIGNALS) == 1  # the series block has no tiles, so no note either
+    assert page.count(str(FEW_SIGNALS)) == 1  # the series block has no tiles, so no note either
 
 
 def test_before_the_first_daily_update_the_note_says_so(logged_in_client, user, respx_mock):
@@ -461,7 +461,7 @@ def test_before_the_first_daily_update_the_note_says_so(logged_in_client, user, 
     page = get_suggestions(logged_in_client)
 
     assert shown(page, 'movie') == [60]
-    assert NOT_FOUND_YET in page
+    assert str(NOT_FOUND_YET) in page
     assert 'Suggested movies' in page
 
 
@@ -546,7 +546,7 @@ def test_tmdb_details_of_a_movie_and_a_series(respx_mock, settings):
     assert movie['title'] == 'Made-up Movie 7' and movie['runtime'] == 100
     assert (show['keywords'], show['makers']) == (named(201), named(110))
     assert show['cast'] == [{'id': 400, 'name': 'A'}, {'id': 401, 'name': 'B'}]  # in TMDB's order
-    assert respx_mock.calls.last.request.url.params['append_to_response'] == 'keywords,credits'
+    assert respx_mock.calls.last.request.url.params['append_to_response'] == 'keywords,credits,translations'
 
 
 def test_the_daily_task_finds_and_saves_my_candidates(user, respx_mock):

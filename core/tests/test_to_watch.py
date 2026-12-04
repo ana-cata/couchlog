@@ -118,8 +118,8 @@ def test_the_list_works_from_the_saved_details_not_from_tmdb(logged_in_client, r
     route = respx_mock.get(MOVIE_URL).respond(json=MADE_UP_MOVIE)
 
     def details_asked():
-        # The release dates for the Calendar are asked at the same address, with this extra word.
-        return sum('append_to_response' not in call.request.url.params for call in route.calls)
+        # The release dates for the Calendar are asked at the same address, with another extra word.
+        return sum(call.request.url.params.get('append_to_response') == 'translations' for call in route.calls)
 
     add(logged_in_client)
     assert details_asked() == 1

@@ -1,19 +1,20 @@
+{% load i18n couchlog %}
 {# Titles removed a few seconds ago, each with an Undo. While there are any, this block asks the #}
 {# server again just after the oldest one runs out of time, so the list empties by itself. #}
 <div id="recently-removed"{% if removed %} hx-get="{% url 'to_watch_removed' %}?kind={{ kind }}" hx-trigger="load delay:{{ recheck_seconds }}s" hx-swap="outerHTML"{% endif %}>
   {% if removed %}
-    <h2>Recently removed</h2>
-    <p><small>You can undo a removal for {{ undo_seconds }} seconds.</small></p>
+    <h2>{% translate "Recently removed" %}</h2>
+    <p><small>{% blocktranslate trimmed %}You can undo a removal for {{ undo_seconds }} seconds.{% endblocktranslate %}</small></p>
     <ul class="removed">
       {% for item in removed %}
         <li>
-          <span>{{ item.title.title }} <small>{{ item.title.year|default:"Year unknown" }} · {{ item.title.kind|capfirst }}{% if item.everything %} · from all lists, with its history{% endif %}</small></span>
+          <span>{{ item.title.title }} <small>{% if item.title.year %}{{ item.title.year }}{% else %}{% translate "Year unknown" %}{% endif %} · {{ item.title.kind|kind_name }}{% if item.everything %} · {% translate "from all lists, with its history" %}{% endif %}</small></span>
           <form method="post" action="{% if item.everything %}{% url 'series_remove_all_undo' %}{% else %}{% url 'to_watch_undo' %}{% endif %}">
             {% csrf_token %}
             <input type="hidden" name="kind" value="{{ item.title.kind }}">
             <input type="hidden" name="tmdb_id" value="{{ item.title.tmdb_id }}">
             <input type="hidden" name="next" value="{{ next }}">
-            <button type="submit" class="outline secondary">Undo</button>
+            <button type="submit" class="outline secondary">{% translate "Undo" %}</button>
           </form>
         </li>
       {% endfor %}

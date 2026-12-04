@@ -1,9 +1,10 @@
+{% load i18n %}
 {# A progress bar: the episodes watched out of the episodes that have aired. Empty when nothing has aired, so there #}
 {# is never a bar with nothing to count. It is the bar of a card on Home. (A series page counts every episode, aired #}
 {# or not, and has its own: `_series_bar.html` and `_season_line.html`.) #}
 <span class="progress">
   {% if aired %}
-    <progress value="{{ watched }}" max="{{ aired }}" aria-label="Episodes watched"></progress>
-    <small>{{ watched }} of {{ aired }} aired episode{{ aired|pluralize }} watched</small>
+    <progress value="{{ watched }}" max="{{ aired }}" aria-label="{% translate "Episodes watched" %}"></progress>
+    <small>{% blocktranslate trimmed count aired=aired %}{{ watched }} of {{ aired }} aired episode watched{% plural %}{{ watched }} of {{ aired }} aired episodes watched{% endblocktranslate %}</small>
   {% endif %}
 </span>

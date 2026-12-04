@@ -1,22 +1,27 @@
+{% load i18n %}
 {# The question when marking an episode skips unmarked ones before it: did you watch them too? #}
 {# Pico shows a <dialog open> as a pop-up over the page, so it needs no JavaScript. Nothing is saved until one of the two #}
 {# buttons is pressed. "Cancel" just closes it (a form with method="dialog"). #}
 {# With htmx both answers use hx-swap="none": their answer is only the changed rows and season buttons, and an empty #ask that takes this question off the page. #}
 <dialog open aria-labelledby="ask-title">
   <article>
-    <h3 id="ask-title">Did you watch the earlier episodes too?</h3>
+    <h3 id="ask-title">{% translate "Did you watch the earlier episodes too?" %}</h3>
     <p>
       {% if ask.after %}
-        {{ ask.name }} comes after {{ ask.after }}, the last episode you marked before it in {{ ask.item.title }}.
-        Did you watch everything from {{ ask.first }} up to it?
+        {% blocktranslate trimmed with name=ask.name after=ask.after title=ask.item.title first=ask.first %}
+        {{ name }} comes after {{ after }}, the last episode you marked before it in {{ title }}.
+        Did you watch everything from {{ first }} up to it?
+        {% endblocktranslate %}
       {% else %}
-        Nothing before {{ ask.name }} is marked in {{ ask.item.title }}.
-        Did you watch everything from the beginning ({{ ask.first }}) up to it?
+        {% blocktranslate trimmed with name=ask.name title=ask.item.title first=ask.first %}
+        Nothing before {{ name }} is marked in {{ title }}.
+        Did you watch everything from the beginning ({{ first }}) up to it?
+        {% endblocktranslate %}
       {% endif %}
     </p>
     <footer>
       <form method="dialog">
-        <button type="submit" class="secondary outline">Cancel</button>
+        <button type="submit" class="secondary outline">{% translate "Cancel" %}</button>
       </form>
       <form method="post" action="{% url 'episode_watched_add' %}"
             hx-post="{% url 'episode_watched_add' %}" hx-swap="none">
@@ -24,14 +29,14 @@
         <input type="hidden" name="episode_id" value="{{ ask.episode.id }}">
         <input type="hidden" name="only_this" value="1">
         <input type="hidden" name="next" value="{% url 'title' 'series' ask.item.tmdb_id %}?season={{ ask.episode.season_number }}#episode-{{ ask.episode.id }}">
-        <button type="submit" class="secondary">No, only {{ ask.name }}</button>
+        <button type="submit" class="secondary">{% blocktranslate trimmed with name=ask.name %}No, only {{ name }}{% endblocktranslate %}</button>
       </form>
       <form method="post" action="{% url 'episodes_watched_up_to' %}"
             hx-post="{% url 'episodes_watched_up_to' %}" hx-swap="none">
         {% csrf_token %}
         <input type="hidden" name="episode_id" value="{{ ask.episode.id }}">
         <input type="hidden" name="next" value="{% url 'title' 'series' ask.item.tmdb_id %}?season={{ ask.episode.season_number }}#episode-{{ ask.episode.id }}">
-        <button type="submit" autofocus>Yes, mark all {{ ask.count }}</button>
+        <button type="submit" autofocus>{% blocktranslate trimmed with count=ask.count %}Yes, mark all {{ count }}{% endblocktranslate %}</button>
       </form>
     </footer>
   </article>

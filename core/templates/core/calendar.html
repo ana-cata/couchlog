@@ -1,14 +1,15 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 
-{% block title %}Calendar · Couchlog{% endblock %}
+{% block title %}{% translate "Calendar" %} · Couchlog{% endblock %}
 
 {% block content %}
-  <h1>Calendar</h1>
+  <h1>{% translate "Calendar" %}</h1>
 
   {# Upcoming releases of the series being watched and the To Watch list, read from what is saved. Only days, never hours. #}
   {% for day in days %}
-    {% ifchanged day.day.year day.day.month %}<h2>{{ day.day|date:"F Y" }}</h2>{% endifchanged %}
-    <h3>{{ day.day|date:"l j" }}</h3>
+    {% ifchanged day.day.year day.day.month %}<h2>{{ day.day|date:_("F Y") }}</h2>{% endifchanged %}
+    <h3>{{ day.day|date:_("l j") }}</h3>
     <ul class="calendar">
       {% for item in day.items %}
         <li>
@@ -16,7 +17,7 @@
             {% if item.title.poster_url %}
               <img class="poster" src="{{ item.title.poster_url }}" alt="" loading="lazy">
             {% else %}
-              <span class="poster no-poster">No poster</span>
+              <span class="poster no-poster">{% translate "No poster" %}</span>
             {% endif %}
           </a>
           <div class="calendar-info">
@@ -27,9 +28,12 @@
       {% endfor %}
     </ul>
   {% empty %}
+    {% url 'search' as search_url %}
     <p>
+      {% blocktranslate trimmed %}
       Nothing coming up. The Calendar shows the release dates of the movies and series on your lists.
-      <a href="{% url 'search' %}">Search</a> for something to add.
+      <a href="{{ search_url }}">Search</a> for something to add.
+      {% endblocktranslate %}
     </p>
   {% endfor %}
 {% endblock %}

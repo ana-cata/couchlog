@@ -12,16 +12,19 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.http.request import split_domain_port
+from django.utils.translation import gettext_lazy
 
 TOKEN_HEADER = 'Cf-Access-Jwt-Assertion'
 LOGOUT_ADDRESS = '/cdn-cgi/access/logout'
 
-NOT_VERIFIED = 'Couchlog could not confirm who you are. Close this page and sign in again with your email.'
-KEYS_UNREACHABLE = 'Couchlog cannot confirm who you are right now. Try again in a few minutes.'
-NO_EMAIL = 'Cloudflare did not say which email you signed in with, so Couchlog cannot open an account.'
-TWO_ACCOUNTS = 'More than one Couchlog account uses this email, so nobody is signed in. Ask the owner to fix it.'
-NAME_TAKEN = 'Another Couchlog account already uses this email as its username. Ask the owner to fix it.'
-DEACTIVATED = 'This Couchlog account has been deactivated.'
+NOT_VERIFIED = gettext_lazy('Couchlog could not confirm who you are. Close this page and sign in again with your email.')
+KEYS_UNREACHABLE = gettext_lazy('Couchlog cannot confirm who you are right now. Try again in a few minutes.')
+NO_EMAIL = gettext_lazy('Cloudflare did not say which email you signed in with, so Couchlog cannot open an account.')
+TWO_ACCOUNTS = gettext_lazy(
+    'More than one Couchlog account uses this email, so nobody is signed in. Ask the owner to fix it.'
+)
+NAME_TAKEN = gettext_lazy('Another Couchlog account already uses this email as its username. Ask the owner to fix it.')
+DEACTIVATED = gettext_lazy('This Couchlog account has been deactivated.')
 
 
 class SignInRefused(Exception):

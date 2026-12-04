@@ -1,6 +1,7 @@
 from zoneinfo import available_timezones
 
 from django import forms
+from django.utils.translation import gettext, gettext_lazy
 
 from .models import TAG_NAME_MAX_LENGTH
 
@@ -17,11 +18,11 @@ def timezone_names():
 
 
 class TimeZoneForm(forms.Form):
-    timezone = forms.ChoiceField(label='Time zone')
+    timezone = forms.ChoiceField(label=gettext_lazy('Time zone'))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['timezone'].choices = [('', 'Choose a time zone')] + [
+        self.fields['timezone'].choices = [('', gettext('Choose a time zone'))] + [
             (name, name) for name in timezone_names()
         ]
 
@@ -35,7 +36,7 @@ class RatingForm(forms.Form):
     """The stars and the note on a title's page. Leaving the stars on "No rating" or the note empty removes it."""
 
     stars = forms.TypedChoiceField(
-        choices=[('', 'No rating'), *((str(number), text) for number, text in STAR_CHOICES)],
+        choices=[('', gettext_lazy('No rating')), *((str(number), text) for number, text in STAR_CHOICES)],
         coerce=int,
         empty_value=None,
         required=False,
@@ -47,7 +48,8 @@ class RatingForm(forms.Form):
         note = self.cleaned_data['note'].replace('\r\n', '\n')
         if len(note) > NOTE_MAX_LENGTH:
             raise forms.ValidationError(
-                f'The note can be at most {NOTE_MAX_LENGTH} characters, and yours has {len(note)}. Nothing was saved.'
+                gettext('The note can be at most %(most)s characters, and yours has %(count)s. Nothing was saved.')
+                % {'most': NOTE_MAX_LENGTH, 'count': len(note)}
             )
         return note
 
@@ -69,9 +71,9 @@ class WatchedForm(forms.Form):
         elif 'watched_on' not in self.errors:
             day = data.get('watched_on')
             if day is None:
-                self.add_error('watched_on', 'Pick the day you watched it, or tick “Date unknown”.')
+                self.add_error('watched_on', gettext('Pick the day you watched it, or tick “Date unknown”.'))
             elif day > self.today:
-                self.add_error('watched_on', 'That day has not happened yet.')
+                self.add_error('watched_on', gettext('That day has not happened yet.'))
         return data
 
 
@@ -83,9 +85,10 @@ class TagForm(forms.Form):
     def clean_name(self):
         name = ' '.join(self.cleaned_data['name'].split())
         if not name:
-            raise forms.ValidationError('Give the tag a name. Nothing was saved.')
+            raise forms.ValidationError(gettext('Give the tag a name. Nothing was saved.'))
         if len(name) > TAG_NAME_MAX_LENGTH:
             raise forms.ValidationError(
-                f'A tag can be at most {TAG_NAME_MAX_LENGTH} characters, and yours has {len(name)}. Nothing was saved.'
+                gettext('A tag can be at most %(most)s characters, and yours has %(count)s. Nothing was saved.')
+                % {'most': TAG_NAME_MAX_LENGTH, 'count': len(name)}
             )
         return name

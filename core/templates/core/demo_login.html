@@ -1,26 +1,29 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 
-{% block title %}Try the demo · Couchlog{% endblock %}
+{% block title %}{% translate "Try the demo" %} · Couchlog{% endblock %}
 
 {% block content %}
   {# The demo's login page (DEMO_MODE): no username and no password, only the button that makes a throwaway account. #}
-  <h1>Try Couchlog</h1>
+  <h1>{% translate "Try Couchlog" %}</h1>
   <p>
+    {% blocktranslate trimmed %}
     Couchlog keeps track of the movies and series I watch: a To Watch list, a history of what I have seen and a
     calendar of what comes out next. Press the button to get your own throwaway account, already filled with sample
     titles, and use it for real. No email and no password.
+    {% endblocktranslate %}
   </p>
   {% if error %}
     <p role="alert">{{ error }}</p>
   {% endif %}
   {% if full %}
-    <p><button type="button" disabled>The demo is full for today. Try again tomorrow.</button></p>
+    <p><button type="button" disabled>{% translate "The demo is full for today. Try again tomorrow." %}</button></p>
   {% else %}
     <form method="post" action="{% url 'demo_start' %}">
       {% csrf_token %}
       {# Filled in with the browser's time zone below, so "today" is the visitor's today. Empty means UTC. #}
       <input type="hidden" name="time_zone" id="demo-time-zone" value="">
-      <button type="submit">Try the demo</button>
+      <button type="submit">{% translate "Try the demo" %}</button>
     </form>
     <script>
       try {

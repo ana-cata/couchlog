@@ -356,15 +356,20 @@ def test_opening_home_changes_nothing_and_asks_tmdb_nothing(client, respx_mock):
     assert respx_mock.calls.call_count == 0
 
 
+def _without_tokens(page):
+    """A page without its form tokens (the EN | PT switch has one), which are new on every page."""
+    return re.sub(r'name="csrfmiddlewaretoken" value="[^"]*"', '', page)
+
+
 def test_the_calendar_page_is_the_same_whatever_news_shows(client, monkeypatch):
     coming_series(client, 3, tmdb_id=1)
     coming_series(client, 10, tmdb_id=2)
     film = make_movie(streaming_at=midnight_utc(in_days(1)))
     put_on_list(client.user, film)
 
-    page = client.get('/calendar/').content.decode()
+    page = _without_tokens(client.get('/calendar/').content.decode())
     monkeypatch.setattr('core.releases.NEWS_DAYS', 30)
-    with_a_wider_window = client.get('/calendar/').content.decode()
+    with_a_wider_window = _without_tokens(client.get('/calendar/').content.decode())
 
     assert page == with_a_wider_window
     assert 'Made-up Series 1' in page and 'Made-up Series 2' in page and 'Made-up Movie 500' in page

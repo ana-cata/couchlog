@@ -127,6 +127,9 @@ MIDDLEWARE = [
     'core.middleware.CloudflareSignInMiddleware',
     # In the demo, /admin/ does not exist. Before the check that a login exists, so it is "not found" for everyone.
     'core.middleware.DemoMiddleware',
+    # The language of the page: the account's, else this browser's, else English. After the sign-in middlewares, so it
+    # knows the account; before the rest, so their messages and pages are in that language too.
+    'core.middleware.LanguageMiddleware',
     # Every page needs a login unless its view is marked with @login_not_required.
     'django.contrib.auth.middleware.LoginRequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -205,7 +208,18 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+# English for everyone unless they press PT in the header (core/language.py, docs/language.md). The language is never
+# guessed from the browser, so Django's LocaleMiddleware is not used.
+LANGUAGE_CODE = 'en'
+
+# 'pt-pt' is Portuguese from Portugal. Its sentences are in locale/pt_PT/LC_MESSAGES/django.po; Django's own sentences
+# (month names, form errors) come from Django's Portuguese, which is the one from Portugal.
+LANGUAGES = [
+    ('en', 'English'),
+    ('pt-pt', 'Português'),
+]
+
+LOCALE_PATHS = [BASE_DIR / 'locale']
 
 TIME_ZONE = 'UTC'
 

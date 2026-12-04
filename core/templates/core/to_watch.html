@@ -1,9 +1,10 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 
-{% block title %}To Watch · {{ section|capfirst }} · Couchlog{% endblock %}
+{% block title %}{% translate "To Watch" %} · {% if section == 'series' %}{% translate "Series" %}{% else %}{% translate "Movies" %}{% endif %} · Couchlog{% endblock %}
 
 {% block content %}
-  <h1>{{ section|capfirst }}</h1>
+  <h1>{% if section == 'series' %}{% translate "Series" %}{% else %}{% translate "Movies" %}{% endif %}</h1>
   {% include 'core/_section_tabs.html' with tab='to_watch' %}
 
   {# At the top because it only lasts a few seconds: a removed title can be undone until then. #}
@@ -21,6 +22,7 @@
       </ul>
     </div>
   {% else %}
-    <p>Keep the {{ section }} you want to see here. <a href="{% url 'search' %}">Search</a> for one and add it to your To Watch list.</p>
+    {% url 'search' as search_url %}
+    <p>{% if section == 'series' %}{% blocktranslate trimmed %}Keep the series you want to see here. <a href="{{ search_url }}">Search</a> for one and add it to your To Watch list.{% endblocktranslate %}{% else %}{% blocktranslate trimmed %}Keep the movies you want to see here. <a href="{{ search_url }}">Search</a> for one and add it to your To Watch list.{% endblocktranslate %}{% endif %}</p>
   {% endif %}
 {% endblock %}

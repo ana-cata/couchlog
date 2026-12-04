@@ -15,6 +15,9 @@ class Profile(models.Model):
     # starts (the time zone step and Try the demo set it to False), so the accounts that existed before it count as
     # seen too.
     welcome_seen = models.BooleanField(default=True)
+    # The language pressed in the header while signed in: 'en' or 'pt-pt'. Empty until the account presses one; until
+    # then the pages follow the browser's choice, else English (core/language.py).
+    language = models.CharField(max_length=8, blank=True)
 
     def __str__(self):
         return f'{self.user} ({self.timezone or "no time zone yet"})'
@@ -41,6 +44,10 @@ class Title(models.Model):
     # before banners were kept, until `refresh_calendar` runs.
     backdrop_url = models.CharField(max_length=300, blank=True)
     overview = models.TextField(blank=True)
+    # The summary in Portuguese from Portugal, shown instead of `overview` when the page is in Portuguese. Empty when
+    # TMDB has none (the English one shows then); None when TMDB was not asked yet, for a title saved before it was
+    # kept: it is asked the first time a Portuguese page needs it (core/summaries.py).
+    overview_pt = models.TextField(null=True, blank=True)
     # In minutes, for the time spent watching. A movie's own runtime, or for a series its typical episode runtime (the
     # average of its episodes' runtimes), used for an episode that has none of its own. Empty when TMDB has none, and
     # for a title saved before runtimes were kept, until `refresh_calendar` (or a series page refresh) runs.

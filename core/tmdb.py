@@ -4,6 +4,8 @@ import datetime
 
 import httpx
 from django.conf import settings
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 TMDB_BASE_URL = 'https://api.themoviedb.org/3'
 # Posters are public pictures: the browser loads them from here directly, with no key.
@@ -23,7 +25,7 @@ class TmdbNotFound(TmdbError):
 def _get(path, query=None):
     api_key = settings.TMDB_API_KEY
     if not api_key:
-        raise TmdbError('TMDB_API_KEY is not set. Put your TMDB key in the .env file (see .env.example).')
+        raise TmdbError(_('TMDB_API_KEY is not set. Put your TMDB key in the .env file (see .env.example).'))
     if settings.DEMO_MODE:
         # Every request counts toward the demo's hourly limit, and is refused past it (core/demo.py).
         from .demo import use_tmdb_request
@@ -42,14 +44,14 @@ def _get(path, query=None):
     try:
         response = httpx.get(TMDB_BASE_URL + path, headers=headers, params=params, timeout=10)
     except httpx.HTTPError:
-        raise TmdbError('Could not reach TMDB. Check the internet connection and try again.') from None
+        raise TmdbError(_('Could not reach TMDB. Check the internet connection and try again.')) from None
 
     if response.status_code == 401:
-        raise TmdbError('TMDB did not accept the key. Check TMDB_API_KEY in the .env file.')
+        raise TmdbError(_('TMDB did not accept the key. Check TMDB_API_KEY in the .env file.'))
     if response.status_code == 404:
-        raise TmdbNotFound('TMDB does not have that title.')
+        raise TmdbNotFound(_('TMDB does not have that title.'))
     if response.status_code != 200:
-        raise TmdbError(f'TMDB answered with an error (code {response.status_code}). Try again later.')
+        raise TmdbError(_('TMDB answered with an error (code %(code)s). Try again later.') % {'code': response.status_code})
     return response.json()
 
 
@@ -69,6 +71,23 @@ def _genres(raw):
     return [{'id': genre['id'], 'name': genre['name']} for genre in raw.get('genres') or []]
 
 
+def _portuguese_overview(raw):
+    """The summary in Portuguese from Portugal from TMDB's `translations` of a title: empty when TMDB has none, and
+    None when the translations were not asked for (a search result, a list)."""
+    if 'translations' not in raw:
+        return None
+    for translation in (raw.get('translations') or {}).get('translations') or []:
+        if translation.get('iso_639_1') == 'pt' and translation.get('iso_3166_1') == 'PT':
+            return ((translation.get('data') or {}).get('overview') or '').strip()
+    return ''
+
+
+def get_portuguese_overview(kind, tmdb_id):
+    """A title's summary in Portuguese from Portugal, or empty when TMDB has none. Nothing is saved."""
+    path = f'/movie/{tmdb_id}/translations' if kind == 'movie' else f'/tv/{tmdb_id}/translations'
+    return _portuguese_overview({'translations': _get(path)})
+
+
 def _title_from(raw, kind):
     """The few fields we show, from one TMDB movie or series. `kind` is 'movie' or 'series'."""
     if kind == 'movie':
@@ -85,6 +104,8 @@ def _title_from(raw, kind):
         'poster_url': f'{IMAGE_BASE_URL}{poster_path}' if poster_path else '',
         'backdrop_url': _backdrop_url(raw),
         'overview': raw.get('overview') or '',
+        # Only a title's own details have it (they ask TMDB for the translations too): None anywhere else.
+        'overview_pt': _portuguese_overview(raw),
         # A movie's runtime in minutes. Only a movie's own details have it: not a search result, not a series.
         'runtime': raw.get('runtime') or None,
         # Only a title's own details have the genres: a search result has just their numbers.
@@ -146,10 +167,10 @@ MAIN_CAST = 5
 def get_details(kind, tmdb_id):
     """One movie or series with what the "For you" suggestions compare: the fields of `get_title` (and for a series
     its typical episode length), plus `keywords`, `makers` (a movie's directors, a series' creators) and `cast` (the
-    first 5 actors). One call: the keywords and the credits come with the title (`append_to_response`). Nothing is
-    saved."""
+    first 5 actors). One call: the keywords, the credits and the translations come with the title
+    (`append_to_response`). Nothing is saved."""
     path = f'/movie/{tmdb_id}' if kind == 'movie' else f'/tv/{tmdb_id}'
-    raw = _get(path, {'append_to_response': 'keywords,credits'})
+    raw = _get(path, {'append_to_response': 'keywords,credits,translations'})
     credits = raw.get('credits') or {}
     cast = sorted(credits.get('cast') or [], key=lambda person: person.get('order', 0))[:MAIN_CAST]
     if kind == 'movie':
@@ -272,7 +293,12 @@ def get_movie_releases(tmdb_id):
 
 # How a title's page groups the streaming services, in this order, and which of TMDB's lists go in each group.
 # TMDB's "flatrate" is a subscription; "ads" is free with ads, shown with the free ones.
-WATCH_GROUPS = (('Stream', ('flatrate',)), ('Rent', ('rent',)), ('Buy', ('buy',)), ('Free', ('free', 'ads')))
+WATCH_GROUPS = (
+    (gettext_lazy('Stream'), ('flatrate',)),
+    (gettext_lazy('Rent'), ('rent',)),
+    (gettext_lazy('Buy'), ('buy',)),
+    (gettext_lazy('Free'), ('free', 'ads')),
+)
 
 
 def get_watch_providers(kind, tmdb_id, country):
@@ -291,7 +317,7 @@ def get_watch_providers(kind, tmdb_id, country):
             for provider in sorted(found.get(key) or [], key=lambda provider: provider.get('display_priority', 0)):
                 name = provider.get('provider_name') or ''
                 if name and key == 'ads':
-                    name += ' (with ads)'
+                    name += ' ' + _('(with ads)')
                 if name and name not in names:
                     names.append(name)
         if names:
@@ -300,6 +326,6 @@ def get_watch_providers(kind, tmdb_id, country):
 
 
 def get_title(kind, tmdb_id):
-    """One movie or series from TMDB. Nothing is saved."""
+    """One movie or series from TMDB, with its summary in Portuguese (in the same call). Nothing is saved."""
     path = f'/movie/{tmdb_id}' if kind == 'movie' else f'/tv/{tmdb_id}'
-    return _title_from(_get(path), kind)
+    return _title_from(_get(path, {'append_to_response': 'translations'}), kind)

@@ -1,119 +1,120 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Welcome · Couchlog{% endblock %}
+{% block title %}{% translate "Welcome" %} · Couchlog{% endblock %}
 
 {% block content %}
   {# How Couchlog works, in eight short steps. A new account is sent here once (FirstStepsMiddleware); About links here. #}
   {# Skip and Start go to the same place: opening the page already counted as seen. The pictures come from the demo's #}
   {# sample titles, with numbered red arrows that match the numbered list under each one. #}
   {# scripts/welcome_screenshots.py takes them again (docs/welcome.md). #}
-  <p class="welcome-skip"><a href="{% url 'home' %}" role="button" class="outline secondary">Skip</a></p>
+  <p class="welcome-skip"><a href="{% url 'home' %}" role="button" class="outline secondary">{% translate "Skip" %}</a></p>
 
-  <h1>Welcome to Couchlog</h1>
+  <h1>{% translate "Welcome to Couchlog" %}</h1>
   <p>
-    Couchlog keeps track of the movies and series you watch. Here is how it works, in eight steps. The red numbers in
-    each picture show where to press.
+    {% blocktranslate trimmed %}Couchlog keeps track of the movies and series you watch. Here is how it works, in eight steps. The red numbers in
+    each picture show where to press.{% endblocktranslate %}
   </p>
 
   <section>
-    <h2>1. Find a title</h2>
-    <img width="390" height="477" class="welcome-picture" src="{% static 'core/welcome/1-search.jpg' %}" alt="Search with “Dune” typed in the box: arrow 1 on the box, 2 on the plus button of the first result, 3 on its name" loading="lazy">
+    <h2>{% translate "1. Find a title" %}</h2>
+    <img width="390" height="477" class="welcome-picture" src="{% static pictures|add:'1-search.jpg' %}" alt="{% blocktranslate trimmed %}Search with “Dune” typed in the box: arrow 1 on the box, 2 on the plus button of the first result, 3 on its name{% endblocktranslate %}" loading="lazy">
     <ol>
-      <li><strong>Search</strong> (at the top of every page): type the name of a movie or series.</li>
-      <li>The <strong>+</strong> on a poster adds it to your To Watch list straight away.</li>
-      <li>The name or the poster opens its page.</li>
+      <li>{% blocktranslate trimmed %}<strong>Search</strong> (at the top of every page): type the name of a movie or series.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}The <strong>+</strong> on a poster adds it to your To Watch list straight away.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}The name or the poster opens its page.{% endblocktranslate %}</li>
     </ol>
   </section>
 
   <section>
-    <h2>2. Keep it for later</h2>
-    <img width="390" height="414" class="welcome-picture" src="{% static 'core/welcome/2-to-watch.jpg' %}" alt="A movie's page: arrow 1 on the Add to To Watch button under the poster" loading="lazy">
+    <h2>{% translate "2. Keep it for later" %}</h2>
+    <img width="390" height="414" class="welcome-picture" src="{% static pictures|add:'2-to-watch.jpg' %}" alt="{% blocktranslate trimmed %}A movie's page: arrow 1 on the Add to To Watch button under the poster{% endblocktranslate %}" loading="lazy">
     <ol>
-      <li><strong>Add to To Watch</strong> puts it on your To Watch list. Movies and series each have their own. Press it again (<strong>Remove from To Watch</strong>) to take it off.</li>
+      <li>{% blocktranslate trimmed %}<strong>Add to To Watch</strong> puts it on your To Watch list. Movies and series each have their own. Press it again (<strong>Remove from To Watch</strong>) to take it off.{% endblocktranslate %}</li>
     </ol>
   </section>
 
   <section>
-    <h2>3. A movie's page</h2>
-    <img width="390" height="268" class="welcome-picture" src="{% static 'core/welcome/3-movie.jpg' %}" alt="A watched movie's page: arrow 1 on Rate it or add a note, 2 on the date, 3 on Watch again, 4 on Date unknown, 5 on Mark as not watched" loading="lazy">
+    <h2>{% translate "3. A movie's page" %}</h2>
+    <img width="390" height="268" class="welcome-picture" src="{% static pictures|add:'3-movie.jpg' %}" alt="{% blocktranslate trimmed %}A watched movie's page: arrow 1 on Rate it or add a note, 2 on the date, 3 on Watch again, 4 on Date unknown, 5 on Mark as not watched{% endblocktranslate %}" loading="lazy">
     <ol>
-      <li><strong>Rate it or add a note:</strong> give it stars and write a note for yourself.</li>
-      <li>The day you watched it. It is today unless you change it.</li>
-      <li><strong>Mark as watched</strong> saves the watch with its date. After the first time it says <strong>Watch again</strong>, for each time you see it again.</li>
-      <li><strong>Date unknown</strong>, when you don't remember the day.</li>
-      <li><strong>Mark as not watched</strong> takes a watch back. With several watches, each has its own <strong>Remove this watch</strong>.</li>
+      <li>{% blocktranslate trimmed %}<strong>Rate it or add a note:</strong> give it stars and write a note for yourself.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}The day you watched it. It is today unless you change it.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}<strong>Mark as watched</strong> saves the watch with its date. After the first time it says <strong>Watch again</strong>, for each time you see it again.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}<strong>Date unknown</strong>, when you don't remember the day.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}<strong>Mark as not watched</strong> takes a watch back. With several watches, each has its own <strong>Remove this watch</strong>.{% endblocktranslate %}</li>
     </ol>
-    <p>At the bottom of the page, <strong>Where to watch</strong> lists the streaming services that have it in your country.</p>
+    <p>{% blocktranslate trimmed %}At the bottom of the page, <strong>Where to watch</strong> lists the streaming services that have it in your country.{% endblocktranslate %}</p>
   </section>
 
   <section>
-    <h2>4. A series' page</h2>
-    <img width="390" height="94" class="welcome-picture" src="{% static 'core/welcome/4-series-top.jpg' %}" alt="Under a series' poster: its progress bar, 4 of 19 episodes, and arrow 1 on Stop watching" loading="lazy">
+    <h2>{% translate "4. A series' page" %}</h2>
+    <img width="390" height="94" class="welcome-picture" src="{% static pictures|add:'4-series-top.jpg' %}" alt="{% blocktranslate trimmed %}Under a series' poster: its progress bar, 4 of 19 episodes, and arrow 1 on Stop watching{% endblocktranslate %}" loading="lazy">
     <ol>
       <li>
-        <strong>Stop watching</strong> moves the series to Dropped, with its history kept. There the button is
+        {% blocktranslate trimmed %}<strong>Stop watching</strong> moves the series to Dropped, with its history kept. There the button is
         <strong>Bring back</strong>, next to <strong>Remove from all lists</strong>, which you can undo for a few seconds.
         Before you start a series, this is where <strong>Add to To Watch</strong> is. The bar above shows how many
-        episodes you've watched.
+        episodes you've watched.{% endblocktranslate %}
       </li>
     </ol>
-    <img width="390" height="529" class="welcome-picture" src="{% static 'core/welcome/5-series-seasons.jpg' %}" alt="A series' seasons: arrow 2 on the Season 1 line, 3 on Mark Season 1 as watched, 4 on an episode's grey round button, 5 on the minus next to a watched episode" loading="lazy">
+    <img width="390" height="529" class="welcome-picture" src="{% static pictures|add:'5-series-seasons.jpg' %}" alt="{% blocktranslate trimmed %}A series' seasons: arrow 2 on the Season 1 line, 3 on Mark Season 1 as watched, 4 on an episode's grey round button, 5 on the minus next to a watched episode{% endblocktranslate %}" loading="lazy">
     <ol start="2">
-      <li>A season: press it to open or fold its episodes.</li>
-      <li><strong>Mark Season 1 as watched</strong> marks every episode that has aired. Once they all are, it becomes <strong>Mark Season 1 as not watched</strong>, and <strong>Watch Season 1 again</strong> appears for a rewatch.</li>
-      <li>The <strong>round button</strong> marks one episode as watched and turns green. If you skipped earlier episodes, Couchlog asks whether you watched them too. Pressing a green one again counts another watch.</li>
-      <li>The <strong>−</strong> takes back the latest watch of that episode.</li>
+      <li>{% blocktranslate trimmed %}A season: press it to open or fold its episodes.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}<strong>Mark Season 1 as watched</strong> marks every episode that has aired. Once they all are, it becomes <strong>Mark Season 1 as not watched</strong>, and <strong>Watch Season 1 again</strong> appears for a rewatch.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}The <strong>round button</strong> marks one episode as watched and turns green. If you skipped earlier episodes, Couchlog asks whether you watched them too. Pressing a green one again counts another watch.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}The <strong>−</strong> takes back the latest watch of that episode.{% endblocktranslate %}</li>
     </ol>
   </section>
 
   <section>
-    <h2>5. Your lists</h2>
-    <img width="390" height="489" class="welcome-picture" src="{% static 'core/welcome/6-lists.jpg' %}" alt="The Series page: arrow 1 on its tabs Watching, To Watch, Finished and Dropped, arrow 2 on a series' name" loading="lazy">
+    <h2>{% translate "5. Your lists" %}</h2>
+    <img width="390" height="489" class="welcome-picture" src="{% static pictures|add:'6-lists.jpg' %}" alt="{% blocktranslate trimmed %}The Series page: arrow 1 on its tabs Watching, To Watch, Finished and Dropped, arrow 2 on a series' name{% endblocktranslate %}" loading="lazy">
     <ol>
       <li>
-        The tabs. <strong>Series</strong>: <strong>Watching</strong> (the series you've started), <strong>To Watch</strong>
+        {% blocktranslate trimmed %}The tabs. <strong>Series</strong>: <strong>Watching</strong> (the series you've started), <strong>To Watch</strong>
         (the ones you want to start), <strong>Finished</strong> (watched to the end) and <strong>Dropped</strong> (the ones
         you stopped). <strong>Movies</strong>: <strong>To Watch</strong> and <strong>History</strong> (every movie you've
-        watched, with its date).
+        watched, with its date).{% endblocktranslate %}
       </li>
-      <li>A name or a poster opens its page.</li>
+      <li>{% blocktranslate trimmed %}A name or a poster opens its page.{% endblocktranslate %}</li>
     </ol>
   </section>
 
   <section>
-    <h2>6. Home</h2>
-    <img width="390" height="405" class="welcome-picture" src="{% static 'core/welcome/7-home.jpg' %}" alt="Home: arrow 1 on a News banner that says tomorrow, 2 on the series' name in an Up Next card, 3 on its round button" loading="lazy">
+    <h2>{% translate "6. Home" %}</h2>
+    <img width="390" height="405" class="welcome-picture" src="{% static pictures|add:'7-home.jpg' %}" alt="{% blocktranslate trimmed %}Home: arrow 1 on a News banner that says tomorrow, 2 on the series' name in an Up Next card, 3 on its round button{% endblocktranslate %}" loading="lazy">
     <ol>
-      <li><strong>News:</strong> what comes out in the next 7 days from your lists. A banner opens its page.</li>
-      <li><strong>Up Next:</strong> the next episode of each series you're watching. The name opens the series.</li>
-      <li>The <strong>round button</strong> marks that episode as watched, and the card moves on to the next one.</li>
+      <li>{% blocktranslate trimmed %}<strong>News:</strong> what comes out in the next 7 days from your lists. A banner opens its page.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}<strong>Up Next:</strong> the next episode of each series you're watching. The name opens the series.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}The <strong>round button</strong> marks that episode as watched, and the card moves on to the next one.{% endblocktranslate %}</li>
     </ol>
   </section>
 
   <section>
-    <h2>7. Calendar</h2>
+    <h2>{% translate "7. Calendar" %}</h2>
     <p>
-      The <strong>Calendar</strong> shows what comes out further ahead, day by day: new episodes of the series you're
-      watching, and the cinema and streaming dates of everything on your To Watch lists.
+      {% blocktranslate trimmed %}The <strong>Calendar</strong> shows what comes out further ahead, day by day: new episodes of the series you're
+      watching, and the cinema and streaming dates of everything on your To Watch lists.{% endblocktranslate %}
     </p>
-    <img width="390" height="395" class="welcome-picture" src="{% static 'core/welcome/8-calendar.jpg' %}" alt="The Calendar, day by day: arrow 1 on the name of a series with a new episode" loading="lazy">
+    <img width="390" height="395" class="welcome-picture" src="{% static pictures|add:'8-calendar.jpg' %}" alt="{% blocktranslate trimmed %}The Calendar, day by day: arrow 1 on the name of a series with a new episode{% endblocktranslate %}" loading="lazy">
     <ol>
-      <li>A name opens its page.</li>
+      <li>{% blocktranslate trimmed %}A name opens its page.{% endblocktranslate %}</li>
     </ol>
   </section>
 
   <section>
-    <h2>8. Profile</h2>
-    <p><strong>Time spent watching</strong> adds up every watch: movies, series and the total, rewatches too.</p>
-    <img width="390" height="400" class="welcome-picture" src="{% static 'core/welcome/9-profile.jpg' %}" alt="The Profile page: time spent watching, arrow 1 on the time zone, 2 on Save time zone, 3 on Log out" loading="lazy">
+    <h2>{% translate "8. Profile" %}</h2>
+    <p>{% blocktranslate trimmed %}<strong>Time spent watching</strong> adds up every watch: movies, series and the total, rewatches too.{% endblocktranslate %}</p>
+    <img width="390" height="400" class="welcome-picture" src="{% static pictures|add:'9-profile.jpg' %}" alt="{% blocktranslate trimmed %}The Profile page: time spent watching, arrow 1 on the time zone, 2 on Save time zone, 3 on Log out{% endblocktranslate %}" loading="lazy">
     <ol>
-      <li>Your <strong>time zone</strong>, so “today” and the release days are your own.</li>
-      <li><strong>Save time zone</strong> after choosing a new one.</li>
-      <li><strong>Log out</strong>.</li>
+      <li>{% blocktranslate trimmed %}Your <strong>time zone</strong>, so “today” and the release days are your own.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}<strong>Save time zone</strong> after choosing a new one.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed %}<strong>Log out</strong>.{% endblocktranslate %}</li>
     </ol>
   </section>
 
-  <p><a href="{% url 'home' %}" role="button">Start using Couchlog</a></p>
-  <p><small>You can read this again any time from <a href="{% url 'about' %}">About</a>.</small></p>
+  <p><a href="{% url 'home' %}" role="button">{% translate "Start using Couchlog" %}</a></p>
+  {% url 'about' as about_url %}
+  <p><small>{% blocktranslate trimmed %}You can read this again any time from <a href="{{ about_url }}">About</a>.{% endblocktranslate %}</small></p>
 {% endblock %}

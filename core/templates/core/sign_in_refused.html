@@ -1,8 +1,9 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 
-{% block title %}Cannot sign in · Couchlog{% endblock %}
+{% block title %}{% translate "Cannot sign in" %} · Couchlog{% endblock %}
 
 {% block content %}
-  <h1>Cannot sign in</h1>
+  <h1>{% translate "Cannot sign in" %}</h1>
   <p role="alert">{{ message }}</p>
 {% endblock %}

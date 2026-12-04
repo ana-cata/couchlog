@@ -1,7 +1,8 @@
+{% load i18n %}
 {% if error %}
   <p role="alert">{{ error }}</p>
 {% elif query and not results %}
-  <p>Nothing found for “{{ query }}”. Check the spelling, or try fewer words or the original title.</p>
+  <p>{% blocktranslate trimmed %}Nothing found for “{{ query }}”. Check the spelling, or try fewer words or the original title.{% endblocktranslate %}</p>
 {% elif results %}
   <ul class="results">
     {% for result in results %}
@@ -11,6 +12,6 @@
 {% elif not query %}
   {# Nothing typed: suggestions. They load after the page, so the box never waits for TMDB. #}
   <div class="suggestions" hx-get="{% url 'search_suggestions' %}" hx-trigger="load" hx-swap="outerHTML">
-    <p aria-busy="true">Loading suggestions…</p>
+    <p aria-busy="true">{% translate "Loading suggestions…" %}</p>
   </div>
 {% endif %}

@@ -1,0 +1,1771 @@
+# Couchlog in Portuguese from Portugal: each English sentence (msgid) and its Portuguese (msgstr).
+# Made and updated by `uv run python manage.py translations` (docs/running.md); only the msgstr lines are
+# written by hand.
+msgid ""
+msgstr ""
+"Project-Id-Version: Couchlog 1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 00:00+0000\n"
+"PO-Revision-Date: 2026-12-04 00:00+0000\n"
+"Last-Translator: \n"
+"Language: pt_PT\n"
+"Language-Team: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: core/templates/core/_ask_earlier.html
+msgid "Did you watch the earlier episodes too?"
+msgstr "Também viste os episódios anteriores?"
+
+#: core/templates/core/_ask_earlier.html
+#, python-format
+msgid ""
+"%(name)s comes after %(after)s, the last episode you marked before it in %(title)s. Did you watch everything from "
+"%(first)s up to it?"
+msgstr ""
+"%(name)s vem depois de %(after)s, o último episódio que marcaste antes dele em %(title)s. Viste tudo desde %(first)s "
+"até ele?"
+
+#: core/templates/core/_ask_earlier.html
+#, python-format
+msgid "Nothing before %(name)s is marked in %(title)s. Did you watch everything from the beginning (%(first)s) up to it?"
+msgstr "Nada antes de %(name)s está marcado em %(title)s. Viste tudo desde o início (%(first)s) até ele?"
+
+#: core/templates/core/_ask_earlier.html
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: core/templates/core/_ask_earlier.html
+#, python-format
+msgid "No, only %(name)s"
+msgstr "Não, só %(name)s"
+
+#: core/templates/core/_ask_earlier.html
+#, python-format
+msgid "Yes, mark all %(count)s"
+msgstr "Sim, marcar os %(count)s"
+
+#: core/releases.py core/templates/core/_episode_row.html core/templates/core/_up_next_card.html
+msgid "Untitled episode"
+msgstr "Episódio sem título"
+
+#: core/templates/core/_episode_row.html core/templates/core/title.html
+#, python-format
+msgid "Watched %(count)s times"
+msgstr "Visto %(count)s vezes"
+
+#: core/templates/core/_episode_row.html
+msgid "No air date yet"
+msgstr "Ainda sem data de estreia"
+
+#: core/templates/core/_episode_row.html core/templates/core/_up_next_card.html core/templates/core/history.html
+#: core/templates/core/title.html
+msgid "j M Y"
+msgstr "j b Y"
+
+#: core/templates/core/_episode_row.html
+#, python-format
+msgid "Airs %(day)s"
+msgstr "Estreia a %(day)s"
+
+#: core/templates/core/_episode_row.html
+#, python-format
+msgid "Take back the latest watch of episode %(number)s"
+msgstr "Retirar a última visualização do episódio %(number)s"
+
+#: core/templates/core/_episode_row.html
+#, python-format
+msgid "Take back the latest watch (%(count)s× now)"
+msgstr "Retirar a última visualização (%(count)s× agora)"
+
+#: core/templates/core/_episode_row.html
+#, python-format
+msgid "Mark episode %(number)s as not watched"
+msgstr "Marcar o episódio %(number)s como não visto"
+
+#: core/templates/core/_episode_row.html core/templates/core/title.html
+msgid "Mark as not watched"
+msgstr "Marcar como não visto"
+
+#: core/templates/core/_episode_row.html
+#, python-format
+msgid "Watch episode %(number)s again"
+msgstr "Ver o episódio %(number)s outra vez"
+
+#: core/templates/core/_episode_row.html
+#, python-format
+msgid "Watched %(count)s×. Press to count another time watched."
+msgstr "Visto %(count)s×. Carrega para contar mais uma vez."
+
+#: core/templates/core/_episode_row.html
+msgid "Watched. Press to count another time watched."
+msgstr "Visto. Carrega para contar mais uma vez."
+
+#: core/templates/core/_episode_row.html
+#, python-format
+msgid "Mark episode %(number)s as watched"
+msgstr "Marcar o episódio %(number)s como visto"
+
+#: core/templates/core/_episode_row.html core/templates/core/_up_next_card.html core/templates/core/title.html
+msgid "Mark as watched"
+msgstr "Marcar como visto"
+
+#: core/templates/core/_filters_note.html
+msgid "No titles match these filters."
+msgstr "Nenhum título corresponde a estes filtros."
+
+#: core/templates/core/_filters_note.html
+msgid "Clear filters"
+msgstr "Limpar filtros"
+
+#: core/templates/core/_genre_chart.html
+msgid "Watch a series to see your genres here."
+msgstr "Vê uma série e os teus géneros aparecem aqui."
+
+#: core/templates/core/_genre_chart.html
+msgid "Watch a movie to see your genres here."
+msgstr "Vê um filme e os teus géneros aparecem aqui."
+
+#: core/templates/core/_list_filters.html
+msgid "Filter and sort"
+msgstr "Filtrar e ordenar"
+
+#: core/templates/core/_list_filters.html
+msgid "Genre"
+msgstr "Género"
+
+#: core/templates/core/_list_filters.html
+msgid "Any genre"
+msgstr "Qualquer género"
+
+#: core/templates/core/_list_filters.html
+msgid "My rating"
+msgstr "A minha avaliação"
+
+#: core/templates/core/_list_filters.html
+msgid "Any rating"
+msgstr "Qualquer avaliação"
+
+#: core/templates/core/_list_filters.html
+msgid "My tag"
+msgstr "A minha etiqueta"
+
+#: core/templates/core/_list_filters.html
+msgid "Any tag"
+msgstr "Qualquer etiqueta"
+
+#: core/templates/core/_list_filters.html
+msgid "Sort"
+msgstr "Ordenar"
+
+#: core/templates/core/_list_filters.html
+msgid "List order"
+msgstr "Ordem da lista"
+
+#: core/templates/core/_list_filters.html
+msgid "Show"
+msgstr "Mostrar"
+
+#: core/templates/core/_progress.html core/templates/core/_season_line.html core/templates/core/_series_bar.html
+msgid "Episodes watched"
+msgstr "Episódios vistos"
+
+#: core/templates/core/_progress.html
+#, python-format
+msgid "%(watched)s of %(aired)s aired episode watched"
+msgid_plural "%(watched)s of %(aired)s aired episodes watched"
+msgstr[0] "Vistos: %(watched)s de %(aired)s episódio já emitido"
+msgstr[1] "Vistos: %(watched)s de %(aired)s episódios já emitidos"
+
+#: core/templates/core/_rate_offer.html
+msgid "How was it?"
+msgstr "Que tal foi?"
+
+#: core/templates/core/_rate_offer.html
+#, python-format
+msgid "You've watched every episode of %(title)s so far."
+msgstr "Viste todos os episódios de %(title)s até agora."
+
+#: core/templates/core/_rate_offer.html
+#, python-format
+msgid "You've just watched %(title)s."
+msgstr "Acabaste de ver %(title)s."
+
+#: core/templates/core/_rate_offer.html core/templates/core/mood.html
+msgid "Not now"
+msgstr "Agora não"
+
+#: core/templates/core/_rating.html
+msgid "Your rating:"
+msgstr "A tua avaliação:"
+
+#: core/templates/core/_rating.html
+#, python-format
+msgid "%(stars)s of 5"
+msgstr "%(stars)s de 5"
+
+#: core/templates/core/_rating.html
+msgid "Your note:"
+msgstr "A tua nota:"
+
+#: core/templates/core/_rating_edit.html
+msgid "Change or remove your rating and note"
+msgstr "Alterar ou remover a tua avaliação e nota"
+
+#: core/templates/core/_rating_edit.html
+msgid "Rate it or add a note"
+msgstr "Avaliar ou escrever uma nota"
+
+#: core/templates/core/_rating_form.html
+msgid "Stars"
+msgstr "Estrelas"
+
+#: core/forms.py core/templates/core/_rating_form.html
+msgid "No rating"
+msgstr "Sem avaliação"
+
+#: core/templates/core/_rating_form.html
+#, python-format
+msgid "%(number)s out of 5 stars"
+msgstr "%(number)s de 5 estrelas"
+
+#: core/templates/core/_rating_form.html
+msgid "Note"
+msgstr "Nota"
+
+#: core/templates/core/_rating_form.html
+#, python-format
+msgid "A short note, up to %(note_max)s characters"
+msgstr "Uma nota curta, até %(note_max)s caracteres"
+
+#: core/templates/core/_rating_form.html core/templates/core/profile.html
+msgid "Save"
+msgstr "Guardar"
+
+#: core/templates/core/_recently_removed.html
+msgid "Recently removed"
+msgstr "Removidos há pouco"
+
+#: core/templates/core/_recently_removed.html
+#, python-format
+msgid "You can undo a removal for %(undo_seconds)s seconds."
+msgstr "Podes anular uma remoção durante %(undo_seconds)s segundos."
+
+#: core/templates/core/_recently_removed.html core/templates/core/_tile_link.html core/title_line.py core/views.py
+msgid "Year unknown"
+msgstr "Ano desconhecido"
+
+#: core/templates/core/_recently_removed.html
+msgid "from all lists, with its history"
+msgstr "de todas as listas, com o histórico"
+
+#: core/templates/core/_recently_removed.html core/templates/core/_suggestion_block.html
+msgid "Undo"
+msgstr "Anular"
+
+#: core/templates/core/_search_results.html
+#, python-format
+msgid "Nothing found for “%(query)s”. Check the spelling, or try fewer words or the original title."
+msgstr "Nada encontrado para “%(query)s”. Verifica a ortografia, ou experimenta menos palavras ou o título original."
+
+#: core/templates/core/_search_results.html
+msgid "Loading suggestions…"
+msgstr "A carregar sugestões…"
+
+#: core/templates/core/_season_action.html
+#, python-format
+msgid "Mark %(season)s as not watched"
+msgstr "%(season)s: marcar tudo como não visto"
+
+#: core/templates/core/_season_action.html
+#, python-format
+msgid "Mark %(season)s as watched"
+msgstr "%(season)s: marcar tudo como visto"
+
+#: core/templates/core/_season_line.html
+#, python-format
+msgid "%(total)s episode"
+msgid_plural "%(total)s episodes"
+msgstr[0] "%(total)s episódio"
+msgstr[1] "%(total)s episódios"
+
+#: core/templates/core/_season_line.html core/templates/core/_series_bar.html
+#, python-format
+msgid "%(watched)s of %(total)s episode"
+msgid_plural "%(watched)s of %(total)s episodes"
+msgstr[0] "%(watched)s de %(total)s episódio"
+msgstr[1] "%(watched)s de %(total)s episódios"
+
+#: core/templates/core/_season_rewatch.html
+#, python-format
+msgid "Watch %(season)s again"
+msgstr "%(season)s: ver tudo outra vez"
+
+#: core/templates/core/_season_rewatch.html
+#, python-format
+msgid "Take back one rewatch of %(season)s"
+msgstr "%(season)s: retirar a última visualização"
+
+#: core/templates/core/_section_tabs.html core/templates/core/base.html core/templates/core/history.html
+#: core/templates/core/profile.html core/templates/core/to_watch.html
+msgid "Movies"
+msgstr "Filmes"
+
+#: core/templates/core/_section_tabs.html core/templates/core/base.html core/templates/core/profile.html
+#: core/templates/core/series_tab.html core/templates/core/to_watch.html
+msgid "Series"
+msgstr "Séries"
+
+#: core/templates/core/_section_tabs.html core/templates/core/to_watch.html
+msgid "To Watch"
+msgstr "Para ver"
+
+#: core/templates/core/_section_tabs.html core/templates/core/history.html
+msgctxt "tab"
+msgid "History"
+msgstr "Histórico"
+
+#: core/templates/core/_section_tabs.html core/templates/core/series_tab.html
+msgid "Watching"
+msgstr "A ver"
+
+#: core/templates/core/_section_tabs.html core/templates/core/series_tab.html
+msgid "Finished"
+msgstr "Terminadas"
+
+#: core/templates/core/_section_tabs.html core/templates/core/series_tab.html
+msgid "Dropped"
+msgstr "Abandonadas"
+
+#: core/templates/core/_share.html
+msgid "Share"
+msgstr "Partilhar"
+
+#: core/templates/core/_suggestion_block.html
+msgid "Show others"
+msgstr "Mostrar outras"
+
+#: core/templates/core/_tags.html core/templates/core/profile.html
+msgid "My tags"
+msgstr "As minhas etiquetas"
+
+#: core/templates/core/_tags.html
+#, python-format
+msgid "Remove the tag %(name)s"
+msgstr "Remover a etiqueta %(name)s"
+
+#: core/templates/core/_tags.html
+msgid "Remove the tag"
+msgstr "Remover a etiqueta"
+
+#: core/templates/core/_tags.html
+#, python-format
+msgid "Add the tag %(name)s"
+msgstr "Adicionar a etiqueta %(name)s"
+
+#: core/templates/core/_tags.html
+#, python-format
+msgid "Make your own tags on your <a href=\"%(profile_url)s\">Profile</a>, then add them here."
+msgstr "Cria as tuas etiquetas no teu <a href=\"%(profile_url)s\">Perfil</a> e depois adiciona-as aqui."
+
+#: core/templates/core/_tile_link.html core/templates/core/_up_next_card.html core/templates/core/calendar.html
+#: core/templates/core/mood.html core/templates/core/title.html
+msgid "No poster"
+msgstr "Sem cartaz"
+
+#: core/templates/core/_tile_link.html
+#, python-format
+msgid "Your rating: %(stars)s of 5"
+msgstr "A tua avaliação: %(stars)s de 5"
+
+#: core/templates/core/_to_watch_button.html
+msgid "In your Dropped list"
+msgstr "Na tua lista Abandonadas"
+
+#: core/templates/core/_to_watch_button.html
+msgid "In your Series lists"
+msgstr "Nas tuas listas de Séries"
+
+#: core/templates/core/_to_watch_button.html
+msgid "In your History"
+msgstr "No teu Histórico"
+
+#: core/templates/core/_to_watch_button.html
+msgid "Remove from To Watch"
+msgstr "Remover de Para ver"
+
+#: core/templates/core/_to_watch_button.html core/templates/core/mood.html
+msgid "Add to To Watch"
+msgstr "Adicionar a Para ver"
+
+#: core/templates/core/_to_watch_button.html
+msgid "Removing…"
+msgstr "A remover…"
+
+#: core/templates/core/_to_watch_button.html
+msgid "Adding…"
+msgstr "A adicionar…"
+
+#: core/templates/core/_up_next_card.html
+#, python-format
+msgid "Aired %(day)s"
+msgstr "Emitido a %(day)s"
+
+#: core/templates/core/_up_next_card.html
+#, python-format
+msgid "Mark S%(season)sE%(episode)s of %(title)s as watched"
+msgstr "Marcar S%(season)sE%(episode)s de %(title)s como visto"
+
+#: core/templates/core/_where_to_watch.html
+msgid "Where to watch:"
+msgstr "Onde ver:"
+
+#: core/templates/core/_where_to_watch.html
+#, python-format
+msgid "<strong>Where to watch</strong> in %(country)s:"
+msgstr "<strong>Onde ver</strong> em %(country)s:"
+
+#: core/templates/core/_where_to_watch.html
+#, python-format
+msgid "%(label)s on %(names)s"
+msgstr "%(label)s em %(names)s"
+
+#: core/templates/core/_where_to_watch.html
+#, python-format
+msgid "Not on any streaming service in %(country)s yet."
+msgstr "Ainda não está em nenhum serviço de streaming em %(country)s."
+
+#: core/templates/core/about.html core/templates/core/base.html
+msgid "About"
+msgstr "Sobre"
+
+#: core/templates/core/about.html
+msgid "About Couchlog"
+msgstr "Sobre o Couchlog"
+
+#: core/templates/core/about.html
+msgid "Couchlog is a personal app to keep track of the movies and series I watch."
+msgstr "O Couchlog é uma app pessoal para registar os filmes e séries que vejo."
+
+#: core/templates/core/about.html
+msgid "How Couchlog works"
+msgstr "Como funciona o Couchlog"
+
+#: core/templates/core/about.html
+msgctxt "TMDB notice, translated under the English"
+msgid "This product uses the TMDB API but is not endorsed or certified by TMDB."
+msgstr "Este produto usa a API do TMDB, mas não é apoiado nem certificado pelo TMDB."
+
+#: core/templates/core/about.html
+msgid ""
+"The streaming services on a title's page come from <a href=\"https://www.justwatch.com/\" target=\"_blank\" "
+"rel=\"noopener\">JustWatch</a>, through TMDB."
+msgstr ""
+"Os serviços de streaming na página de um título vêm da <a href=\"https://www.justwatch.com/\" target=\"_blank\" "
+"rel=\"noopener\">JustWatch</a>, através do TMDB."
+
+#: core/templates/core/about.html
+msgid ""
+"<strong>About this demo.</strong> The demo stores only what you do in it: the titles, watches, ratings, notes and "
+"tags of your throwaway account, and its time zone and language. It stores no email and no IP address, and keeps no "
+"backups. Each account is deleted after 24 hours, and everything is erased whenever the demo restarts. The demo runs "
+"on its own server, away from the real Couchlog."
+msgstr ""
+"<strong>Sobre esta demo.</strong> A demo guarda apenas o que fazes nela: os títulos, visualizações, avaliações, notas"
+" e etiquetas da tua conta descartável, e o seu fuso horário e idioma. Não guarda nenhum email nem endereço IP, e não "
+"faz cópias de segurança. Cada conta é apagada ao fim de 24 horas, e tudo é apagado sempre que a demo reinicia. A demo"
+" corre no seu próprio servidor, longe do Couchlog verdadeiro."
+
+#: core/templates/core/about.html
+msgid ""
+"The dates of upcoming episodes also come from <a href=\"https://www.tvmaze.com/\" target=\"_blank\" "
+"rel=\"noopener\">TVmaze</a>, whose data is licensed under <a href=\"https://www.tvmaze.com/api\" target=\"_blank\" "
+"rel=\"noopener\">CC BY-SA</a>."
+msgstr ""
+"As datas dos próximos episódios também vêm do <a href=\"https://www.tvmaze.com/\" target=\"_blank\" "
+"rel=\"noopener\">TVmaze</a>, cujos dados estão licenciados sob <a href=\"https://www.tvmaze.com/api\" "
+"target=\"_blank\" rel=\"noopener\">CC BY-SA</a>."
+
+#: core/templates/core/about.html
+msgid ""
+"<strong>Privacy.</strong> Couchlog stores what you add: your watch history, ratings, notes and tags, your time zone, "
+"your language and your email. Daily backups are kept in private storage at Cloudflare R2. When you open Couchlog from"
+" outside my home, the connection goes through Cloudflare, which could technically see what passes through. If you "
+"want your data removed, tell me."
+msgstr ""
+"<strong>Privacidade.</strong> O Couchlog guarda o que adicionas: o teu histórico de visualizações, avaliações, notas "
+"e etiquetas, o teu fuso horário, o teu idioma e o teu email. São feitas cópias de segurança diárias num armazenamento"
+" privado na Cloudflare R2. Quando abres o Couchlog fora da minha casa, a ligação passa pela Cloudflare, que "
+"tecnicamente poderia ver o que passa por ela. Se quiseres que os teus dados sejam apagados, diz-me."
+
+#: core/templates/core/base.html core/templates/core/search.html
+msgid "Search"
+msgstr "Pesquisar"
+
+#: core/templates/core/base.html core/templates/core/calendar.html
+msgid "Calendar"
+msgstr "Calendário"
+
+#: core/templates/core/base.html core/templates/core/profile.html
+msgid "Profile"
+msgstr "Perfil"
+
+#: core/templates/core/base.html
+msgid "This is a demo of Couchlog. Everything in it is erased regularly."
+msgstr "Esta é uma demo do Couchlog. Tudo o que está nela é apagado regularmente."
+
+#: core/templates/core/base.html
+msgid "See the code on GitHub"
+msgstr "Ver o código no GitHub"
+
+#: core/templates/core/calendar.html
+msgid "F Y"
+msgstr "F \\d\\e Y"
+
+#: core/templates/core/calendar.html
+msgid "l j"
+msgstr "l, j"
+
+#: core/templates/core/calendar.html
+#, python-format
+msgid ""
+"Nothing coming up. The Calendar shows the release dates of the movies and series on your lists. <a "
+"href=\"%(search_url)s\">Search</a> for something to add."
+msgstr ""
+"Nada para breve. O Calendário mostra as datas de estreia dos filmes e séries das tuas listas. <a "
+"href=\"%(search_url)s\">Pesquisa</a> algo para adicionar."
+
+#: core/templates/core/demo_login.html
+msgid "Try the demo"
+msgstr "Experimentar a demo"
+
+#: core/templates/core/demo_login.html
+msgid "Try Couchlog"
+msgstr "Experimenta o Couchlog"
+
+#: core/templates/core/demo_login.html
+msgid ""
+"Couchlog keeps track of the movies and series I watch: a To Watch list, a history of what I have seen and a calendar "
+"of what comes out next. Press the button to get your own throwaway account, already filled with sample titles, and "
+"use it for real. No email and no password."
+msgstr ""
+"O Couchlog regista os filmes e séries que vejo: uma lista Para ver, um histórico do que já vi e um calendário do que "
+"estreia a seguir. Carrega no botão para teres a tua própria conta descartável, já com títulos de exemplo, e usa-a a "
+"sério. Sem email e sem palavra-passe."
+
+#: core/demo.py core/templates/core/demo_login.html
+msgid "The demo is full for today. Try again tomorrow."
+msgstr "A demo está cheia por hoje. Tenta outra vez amanhã."
+
+#: core/templates/core/history.html
+#, python-format
+msgid "Watched %(day)s"
+msgstr "Visto a %(day)s"
+
+#: core/templates/core/history.html core/templates/core/title.html
+msgid "Date unknown"
+msgstr "Data desconhecida"
+
+#: core/templates/core/history.html
+#, python-format
+msgid ""
+"Every movie you mark as watched is kept here, with its date. <a href=\"%(search_url)s\">Search</a> for one you've "
+"seen."
+msgstr ""
+"Todos os filmes que marcas como vistos ficam aqui, com a data. <a href=\"%(search_url)s\">Pesquisa</a> um que já "
+"tenhas visto."
+
+#: core/templates/core/home.html
+msgid "What should I watch?"
+msgstr "O que devo ver?"
+
+#: core/templates/core/home.html
+msgctxt "Home section"
+msgid "News"
+msgstr "Novidades"
+
+#: core/templates/core/home.html
+#, python-format
+msgid ""
+"Nothing from your lists comes out in the next %(days)s day. The <a href=\"%(calendar_url)s\">Calendar</a> shows "
+"what's further ahead."
+msgid_plural ""
+"Nothing from your lists comes out in the next %(days)s days. The <a href=\"%(calendar_url)s\">Calendar</a> shows "
+"what's further ahead."
+msgstr[0] ""
+"Nada das tuas listas estreia no próximo %(days)s dia. O <a href=\"%(calendar_url)s\">Calendário</a> mostra o que vem "
+"mais à frente."
+msgstr[1] ""
+"Nada das tuas listas estreia nos próximos %(days)s dias. O <a href=\"%(calendar_url)s\">Calendário</a> mostra o que "
+"vem mais à frente."
+
+#: core/templates/core/home.html
+msgid "Up Next"
+msgstr "A seguir"
+
+#: core/templates/core/home.html
+#, python-format
+msgid ""
+"Up Next shows the next episode of each series you're watching. <a href=\"%(search_url)s\">Find a series</a> and mark "
+"an episode as watched to start."
+msgstr ""
+"Aqui aparece o próximo episódio de cada série que estás a ver. <a href=\"%(search_url)s\">Encontra uma série</a> e "
+"marca um episódio como visto para começar."
+
+#: core/templates/core/login.html
+msgid "Log in"
+msgstr "Entrar"
+
+#: core/templates/core/login.html
+msgid "Wrong username or password. Try again."
+msgstr "Nome de utilizador ou palavra-passe errados. Tenta outra vez."
+
+#: core/templates/core/login.html
+msgid "Username"
+msgstr "Nome de utilizador"
+
+#: core/templates/core/login.html
+msgid "Password"
+msgstr "Palavra-passe"
+
+#: core/templates/core/mood.html
+msgid "What to watch now"
+msgstr "O que ver agora"
+
+#: core/templates/core/mood.html core/views.py
+#, python-format
+msgid "Added “%(title)s” to your To Watch list."
+msgstr "“%(title)s” foi adicionado à tua lista Para ver."
+
+#: core/templates/core/mood.html
+#, python-format
+msgid "%(problem)s For now the cards come from your list."
+msgstr "%(problem)s Por agora, os cartões vêm da tua lista."
+
+#: core/templates/core/mood.html
+msgid "On your To Watch list"
+msgstr "Na tua lista Para ver"
+
+#: core/templates/core/mood.html
+msgid "Unsure"
+msgstr "Talvez"
+
+#: core/templates/core/mood.html
+msgid "Yes"
+msgstr "Sim"
+
+#: core/templates/core/mood.html
+msgid "Done"
+msgstr "Terminar"
+
+#: core/templates/core/mood.html
+msgid "New ideas"
+msgstr "Novas ideias"
+
+#: core/templates/core/mood.html
+msgid "Nothing new fits this mood yet. Try again and answer a few more cards."
+msgstr "Ainda nada de novo combina com esta vontade. Tenta outra vez e responde a mais alguns cartões."
+
+#: core/templates/core/mood.html
+msgid "Start again"
+msgstr "Recomeçar"
+
+#: core/templates/core/mood.html
+msgid ""
+"Swipe through a few titles to find what you feel like watching right now. Your answers are not saved: only + adds a "
+"title to your To Watch list."
+msgstr ""
+"Passa por alguns títulos para descobrires o que te apetece ver agora. As tuas respostas não são guardadas: só o + "
+"adiciona um título à tua lista Para ver."
+
+#: core/templates/core/mood.html core/tmdb_words.py
+msgctxt "one title"
+msgid "Movie"
+msgstr "Filme"
+
+#: core/templates/core/mood.html core/tmdb_words.py
+msgctxt "one title"
+msgid "Series"
+msgstr "Série"
+
+#: core/templates/core/profile.html
+msgid "Account:"
+msgstr "Conta:"
+
+#: core/templates/core/profile.html
+msgid "Time spent watching"
+msgstr "Tempo a ver"
+
+#: core/templates/core/profile.html
+msgid "Total"
+msgstr "Total"
+
+#: core/templates/core/profile.html
+msgid "Every watch counts, rewatches too, and only what you register in Couchlog."
+msgstr "Conta cada visualização, também quando revês, e só o que registas no Couchlog."
+
+#: core/templates/core/profile.html
+msgid "Movies by genre"
+msgstr "Filmes por género"
+
+#: core/templates/core/profile.html
+msgid "Series by genre"
+msgstr "Séries por género"
+
+#: core/templates/core/profile.html
+msgid "New tag"
+msgstr "Nova etiqueta"
+
+#: core/templates/core/profile.html
+msgid "Add tag"
+msgstr "Adicionar etiqueta"
+
+#: core/templates/core/profile.html
+#, python-format
+msgid "Delete the tag %(name)s"
+msgstr "Apagar a etiqueta %(name)s"
+
+#: core/templates/core/profile.html
+msgid "Delete the tag"
+msgstr "Apagar a etiqueta"
+
+#: core/templates/core/profile.html
+#, python-format
+msgid "Rename the tag %(name)s"
+msgstr "Mudar o nome da etiqueta %(name)s"
+
+#: core/templates/core/profile.html
+msgid "Rename the tag"
+msgstr "Mudar o nome da etiqueta"
+
+#: core/templates/core/profile.html
+#, python-format
+msgid "New name for %(name)s"
+msgstr "Novo nome para %(name)s"
+
+#: core/forms.py core/templates/core/profile.html
+msgid "Time zone"
+msgstr "Fuso horário"
+
+#: core/templates/core/profile.html
+msgid "Choose a time zone from the list."
+msgstr "Escolhe um fuso horário da lista."
+
+#: core/templates/core/profile.html
+msgid "Save time zone"
+msgstr "Guardar fuso horário"
+
+#: core/templates/core/profile.html
+msgid "Log out"
+msgstr "Sair"
+
+#: core/templates/core/search.html
+msgid "Search movies and series"
+msgstr "Pesquisar filmes e séries"
+
+#: core/templates/core/search.html
+msgid "Searching…"
+msgstr "A pesquisar…"
+
+#: core/templates/core/series_tab.html
+#, python-format
+msgid ""
+"A series shows up here once you mark one of its episodes as watched. <a href=\"%(search_url)s\">Search</a> for one "
+"you're watching."
+msgstr ""
+"Uma série aparece aqui quando marcas um dos seus episódios como visto. <a href=\"%(search_url)s\">Pesquisa</a> uma "
+"que estejas a ver."
+
+#: core/templates/core/series_tab.html
+#, python-format
+msgid "Series you've watched to the end land here. See what you're <a href=\"%(watching_url)s\">Watching</a>."
+msgstr "As séries que viste até ao fim ficam aqui. Vê o que estás <a href=\"%(watching_url)s\">A ver</a>."
+
+#: core/templates/core/series_tab.html
+#, python-format
+msgid ""
+"A series you stop watching moves here. Its history is kept, and you can bring it back any time. See what you're <a "
+"href=\"%(watching_url)s\">Watching</a>."
+msgstr ""
+"Uma série que deixas de ver vem para aqui. O histórico fica guardado e podes trazê-la de volta quando quiseres. Vê o "
+"que estás <a href=\"%(watching_url)s\">A ver</a>."
+
+#: core/templates/core/sign_in_refused.html
+msgid "Cannot sign in"
+msgstr "Não é possível entrar"
+
+#: core/templates/core/title.html
+msgid "Back"
+msgstr "Voltar"
+
+#: core/templates/core/title.html
+#, python-format
+msgid "Poster of %(title)s"
+msgstr "Cartaz de %(title)s"
+
+#: core/templates/core/title.html
+msgid "Bring back"
+msgstr "Trazer de volta"
+
+#: core/templates/core/title.html
+msgid "Stop watching"
+msgstr "Deixar de ver"
+
+#: core/templates/core/title.html
+#, python-format
+msgid "Remove “%(title)s” from all your lists?"
+msgstr "Remover “%(title)s” de todas as tuas listas?"
+
+#: core/templates/core/title.html
+#, python-format
+msgid "Its %(count)s watch will be deleted, with your rating and note."
+msgid_plural "Its %(count)s watches will be deleted, with your rating and note."
+msgstr[0] "A sua visualização será apagada, com a tua avaliação e nota."
+msgstr[1] "As suas %(count)s visualizações serão apagadas, com a tua avaliação e nota."
+
+#: core/templates/core/title.html
+#, python-format
+msgid "Its %(count)s watch will be deleted."
+msgid_plural "Its %(count)s watches will be deleted."
+msgstr[0] "A sua visualização será apagada."
+msgstr[1] "As suas %(count)s visualizações serão apagadas."
+
+#: core/templates/core/title.html
+msgid "Your rating and note will be deleted."
+msgstr "A tua avaliação e nota serão apagadas."
+
+#: core/templates/core/title.html
+#, python-format
+msgid "You can undo for %(undo_seconds)s seconds."
+msgstr "Podes anular durante %(undo_seconds)s segundos."
+
+#: core/templates/core/title.html
+msgid "Remove from all lists"
+msgstr "Remover de todas as listas"
+
+#: core/templates/core/title.html
+msgid "TMDB has no description for this title."
+msgstr "O TMDB não tem descrição para este título."
+
+#: core/templates/core/title.html
+msgid "Watched again on"
+msgstr "Visto outra vez a"
+
+#: core/templates/core/title.html
+msgid "Watched on"
+msgstr "Visto a"
+
+#: core/templates/core/title.html
+msgid "Watch again"
+msgstr "Ver outra vez"
+
+#: core/templates/core/title.html
+msgid "Saving…"
+msgstr "A guardar…"
+
+#: core/templates/core/title.html
+msgid "Watched"
+msgstr "Visto"
+
+#: core/templates/core/title.html
+#, python-format
+msgid "on %(day)s"
+msgstr "a %(day)s"
+
+#: core/templates/core/title.html
+msgid "(date unknown)"
+msgstr "(data desconhecida)"
+
+#: core/templates/core/title.html
+msgid "Remove this watch"
+msgstr "Remover esta visualização"
+
+#: core/templates/core/title.html
+msgid "No episodes announced yet. They'll show up here once they are."
+msgstr "Ainda não há episódios anunciados. Aparecem aqui assim que houver."
+
+#: core/templates/core/title.html
+msgid "Where to watch: loading…"
+msgstr "Onde ver: a carregar…"
+
+#: core/templates/core/to_watch.html
+#, python-format
+msgid "Keep the series you want to see here. <a href=\"%(search_url)s\">Search</a> for one and add it to your To Watch list."
+msgstr "Guarda aqui as séries que queres ver. <a href=\"%(search_url)s\">Pesquisa</a> uma e adiciona-a à tua lista Para ver."
+
+#: core/templates/core/to_watch.html
+#, python-format
+msgid "Keep the movies you want to see here. <a href=\"%(search_url)s\">Search</a> for one and add it to your To Watch list."
+msgstr "Guarda aqui os filmes que queres ver. <a href=\"%(search_url)s\">Pesquisa</a> um e adiciona-o à tua lista Para ver."
+
+#: core/templates/core/welcome.html
+msgid "Welcome"
+msgstr "Boas-vindas"
+
+#: core/templates/core/welcome.html
+msgid "Skip"
+msgstr "Saltar"
+
+#: core/templates/core/welcome.html
+msgid "Welcome to Couchlog"
+msgstr "Boas-vindas ao Couchlog"
+
+#: core/templates/core/welcome.html
+msgid ""
+"Couchlog keeps track of the movies and series you watch. Here is how it works, in eight steps. The red numbers in "
+"each picture show where to press."
+msgstr ""
+"O Couchlog regista os filmes e séries que vês. Eis como funciona, em oito passos. Os números vermelhos em cada imagem"
+" mostram onde carregar."
+
+#: core/templates/core/welcome.html
+msgid "1. Find a title"
+msgstr "1. Encontra um título"
+
+#: core/templates/core/welcome.html
+msgid "Search with “Dune” typed in the box: arrow 1 on the box, 2 on the plus button of the first result, 3 on its name"
+msgstr "Pesquisar com “Dune” escrito na caixa: seta 1 na caixa, 2 no botão + do primeiro resultado, 3 no seu nome"
+
+#: core/templates/core/welcome.html
+msgid "<strong>Search</strong> (at the top of every page): type the name of a movie or series."
+msgstr "<strong>Pesquisar</strong> (no topo de todas as páginas): escreve o nome de um filme ou série."
+
+#: core/templates/core/welcome.html
+msgid "The <strong>+</strong> on a poster adds it to your To Watch list straight away."
+msgstr "O <strong>+</strong> num cartaz adiciona-o logo à tua lista Para ver."
+
+#: core/templates/core/welcome.html
+msgid "The name or the poster opens its page."
+msgstr "O nome ou o cartaz abre a sua página."
+
+#: core/templates/core/welcome.html
+msgid "2. Keep it for later"
+msgstr "2. Guarda para mais tarde"
+
+#: core/templates/core/welcome.html
+msgid "A movie's page: arrow 1 on the Add to To Watch button under the poster"
+msgstr "A página de um filme: seta 1 no botão Adicionar a Para ver, por baixo do cartaz"
+
+#: core/templates/core/welcome.html
+msgid ""
+"<strong>Add to To Watch</strong> puts it on your To Watch list. Movies and series each have their own. Press it again"
+" (<strong>Remove from To Watch</strong>) to take it off."
+msgstr ""
+"<strong>Adicionar a Para ver</strong> põe-no na tua lista Para ver. Filmes e séries têm cada um a sua. Carrega outra "
+"vez (<strong>Remover de Para ver</strong>) para o tirar."
+
+#: core/templates/core/welcome.html
+msgid "3. A movie's page"
+msgstr "3. A página de um filme"
+
+#: core/templates/core/welcome.html
+msgid ""
+"A watched movie's page: arrow 1 on Rate it or add a note, 2 on the date, 3 on Watch again, 4 on Date unknown, 5 on "
+"Mark as not watched"
+msgstr ""
+"A página de um filme visto: seta 1 em Avaliar ou escrever uma nota, 2 na data, 3 em Ver outra vez, 4 em Data "
+"desconhecida, 5 em Marcar como não visto"
+
+#: core/templates/core/welcome.html
+msgid "<strong>Rate it or add a note:</strong> give it stars and write a note for yourself."
+msgstr "<strong>Avaliar ou escrever uma nota:</strong> dá-lhe estrelas e escreve uma nota para ti."
+
+#: core/templates/core/welcome.html
+msgid "The day you watched it. It is today unless you change it."
+msgstr "O dia em que o viste. É hoje, a não ser que o mudes."
+
+#: core/templates/core/welcome.html
+msgid ""
+"<strong>Mark as watched</strong> saves the watch with its date. After the first time it says <strong>Watch "
+"again</strong>, for each time you see it again."
+msgstr ""
+"<strong>Marcar como visto</strong> guarda a visualização com a data. Depois da primeira vez passa a dizer <strong>Ver"
+" outra vez</strong>, para cada vez que o voltes a ver."
+
+#: core/templates/core/welcome.html
+msgid "<strong>Date unknown</strong>, when you don't remember the day."
+msgstr "<strong>Data desconhecida</strong>, quando não te lembras do dia."
+
+#: core/templates/core/welcome.html
+msgid ""
+"<strong>Mark as not watched</strong> takes a watch back. With several watches, each has its own <strong>Remove this "
+"watch</strong>."
+msgstr ""
+"<strong>Marcar como não visto</strong> retira uma visualização. Com várias visualizações, cada uma tem o seu "
+"<strong>Remover esta visualização</strong>."
+
+#: core/templates/core/welcome.html
+msgid "At the bottom of the page, <strong>Where to watch</strong> lists the streaming services that have it in your country."
+msgstr "No fundo da página, <strong>Onde ver</strong> mostra os serviços de streaming que o têm no teu país."
+
+#: core/templates/core/welcome.html
+msgid "4. A series' page"
+msgstr "4. A página de uma série"
+
+#: core/templates/core/welcome.html
+msgid "Under a series' poster: its progress bar, 4 of 19 episodes, and arrow 1 on Stop watching"
+msgstr "Por baixo do cartaz de uma série: a barra de progresso, 4 de 19 episódios, e seta 1 em Deixar de ver"
+
+#: core/templates/core/welcome.html
+msgid ""
+"<strong>Stop watching</strong> moves the series to Dropped, with its history kept. There the button is <strong>Bring "
+"back</strong>, next to <strong>Remove from all lists</strong>, which you can undo for a few seconds. Before you start"
+" a series, this is where <strong>Add to To Watch</strong> is. The bar above shows how many episodes you've watched."
+msgstr ""
+"<strong>Deixar de ver</strong> move a série para Abandonadas, com o histórico guardado. Aí o botão é <strong>Trazer "
+"de volta</strong>, ao lado de <strong>Remover de todas as listas</strong>, que podes anular durante alguns segundos. "
+"Antes de começares uma série, é aqui que está <strong>Adicionar a Para ver</strong>. A barra acima mostra quantos "
+"episódios já viste."
+
+#: core/templates/core/welcome.html
+msgid ""
+"A series' seasons: arrow 2 on the Season 1 line, 3 on Mark Season 1 as watched, 4 on an episode's grey round button, "
+"5 on the minus next to a watched episode"
+msgstr ""
+"As temporadas de uma série: seta 2 na linha da Temporada 1, 3 em Temporada 1: marcar tudo como visto, 4 no botão "
+"redondo cinzento de um episódio, 5 no menos ao lado de um episódio visto"
+
+#: core/templates/core/welcome.html
+msgid "A season: press it to open or fold its episodes."
+msgstr "Uma temporada: carrega para abrir ou fechar os episódios."
+
+#: core/templates/core/welcome.html
+msgid ""
+"<strong>Mark Season 1 as watched</strong> marks every episode that has aired. Once they all are, it becomes "
+"<strong>Mark Season 1 as not watched</strong>, and <strong>Watch Season 1 again</strong> appears for a rewatch."
+msgstr ""
+"<strong>Temporada 1: marcar tudo como visto</strong> marca todos os episódios já emitidos. Quando estiverem todos, "
+"passa a <strong>Temporada 1: marcar tudo como não visto</strong>, e aparece <strong>Temporada 1: ver tudo outra "
+"vez</strong> para rever."
+
+#: core/templates/core/welcome.html
+msgid ""
+"The <strong>round button</strong> marks one episode as watched and turns green. If you skipped earlier episodes, "
+"Couchlog asks whether you watched them too. Pressing a green one again counts another watch."
+msgstr ""
+"O <strong>botão redondo</strong> marca um episódio como visto e fica verde. Se saltaste episódios anteriores, o "
+"Couchlog pergunta se também os viste. Carregar outra vez num verde conta mais uma visualização."
+
+#: core/templates/core/welcome.html
+msgid "The <strong>−</strong> takes back the latest watch of that episode."
+msgstr "O <strong>−</strong> retira a última visualização desse episódio."
+
+#: core/templates/core/welcome.html
+msgid "5. Your lists"
+msgstr "5. As tuas listas"
+
+#: core/templates/core/welcome.html
+msgid "The Series page: arrow 1 on its tabs Watching, To Watch, Finished and Dropped, arrow 2 on a series' name"
+msgstr "A página Séries: seta 1 nos separadores A ver, Para ver, Terminadas e Abandonadas, seta 2 no nome de uma série"
+
+#: core/templates/core/welcome.html
+msgid ""
+"The tabs. <strong>Series</strong>: <strong>Watching</strong> (the series you've started), <strong>To Watch</strong> "
+"(the ones you want to start), <strong>Finished</strong> (watched to the end) and <strong>Dropped</strong> (the ones "
+"you stopped). <strong>Movies</strong>: <strong>To Watch</strong> and <strong>History</strong> (every movie you've "
+"watched, with its date)."
+msgstr ""
+"Os separadores. <strong>Séries</strong>: <strong>A ver</strong> (as séries que começaste), <strong>Para ver</strong> "
+"(as que queres começar), <strong>Terminadas</strong> (vistas até ao fim) e <strong>Abandonadas</strong> (as que "
+"deixaste). <strong>Filmes</strong>: <strong>Para ver</strong> e <strong>Histórico</strong> (todos os filmes que "
+"viste, com a data)."
+
+#: core/templates/core/welcome.html
+msgid "A name or a poster opens its page."
+msgstr "Um nome ou um cartaz abre a sua página."
+
+#: core/templates/core/welcome.html
+msgid "6. Home"
+msgstr "6. Início"
+
+#: core/templates/core/welcome.html
+msgid "Home: arrow 1 on a News banner that says tomorrow, 2 on the series' name in an Up Next card, 3 on its round button"
+msgstr ""
+"Início: seta 1 numa imagem de Novidades com os dias que faltam, 2 no nome da série num cartão A seguir, 3 no seu "
+"botão redondo"
+
+#: core/templates/core/welcome.html
+msgid "<strong>News:</strong> what comes out in the next 7 days from your lists. A banner opens its page."
+msgstr "<strong>Novidades:</strong> o que estreia das tuas listas nos próximos 7 dias. Uma imagem abre a sua página."
+
+#: core/templates/core/welcome.html
+msgid "<strong>Up Next:</strong> the next episode of each series you're watching. The name opens the series."
+msgstr "<strong>A seguir:</strong> o próximo episódio de cada série que estás a ver. O nome abre a série."
+
+#: core/templates/core/welcome.html
+msgid "The <strong>round button</strong> marks that episode as watched, and the card moves on to the next one."
+msgstr "O <strong>botão redondo</strong> marca esse episódio como visto, e o cartão passa para o seguinte."
+
+#: core/templates/core/welcome.html
+msgid "7. Calendar"
+msgstr "7. Calendário"
+
+#: core/templates/core/welcome.html
+msgid ""
+"The <strong>Calendar</strong> shows what comes out further ahead, day by day: new episodes of the series you're "
+"watching, and the cinema and streaming dates of everything on your To Watch lists."
+msgstr ""
+"O <strong>Calendário</strong> mostra o que estreia mais à frente, dia a dia: novos episódios das séries que estás a "
+"ver e as datas de cinema e streaming de tudo o que está nas tuas listas Para ver."
+
+#: core/templates/core/welcome.html
+msgid "The Calendar, day by day: arrow 1 on the name of a series with a new episode"
+msgstr "O Calendário, dia a dia: seta 1 no nome de uma série com um episódio novo"
+
+#: core/templates/core/welcome.html
+msgid "A name opens its page."
+msgstr "Um nome abre a sua página."
+
+#: core/templates/core/welcome.html
+msgid "8. Profile"
+msgstr "8. Perfil"
+
+#: core/templates/core/welcome.html
+msgid "<strong>Time spent watching</strong> adds up every watch: movies, series and the total, rewatches too."
+msgstr "<strong>Tempo a ver</strong> soma todas as visualizações: filmes, séries e o total, também quando revês."
+
+#: core/templates/core/welcome.html
+msgid "The Profile page: time spent watching, arrow 1 on the time zone, 2 on Save time zone, 3 on Log out"
+msgstr "A página Perfil: tempo a ver, seta 1 no fuso horário, 2 em Guardar fuso horário, 3 em Sair"
+
+#: core/templates/core/welcome.html
+msgid "Your <strong>time zone</strong>, so “today” and the release days are your own."
+msgstr "O teu <strong>fuso horário</strong>, para que “hoje” e os dias de estreia sejam os teus."
+
+#: core/templates/core/welcome.html
+msgid "<strong>Save time zone</strong> after choosing a new one."
+msgstr "<strong>Guardar fuso horário</strong> depois de escolheres um novo."
+
+#: core/templates/core/welcome.html
+msgid "<strong>Log out</strong>."
+msgstr "<strong>Sair</strong>."
+
+#: core/templates/core/welcome.html
+msgid "Start using Couchlog"
+msgstr "Começar a usar o Couchlog"
+
+#: core/templates/core/welcome.html
+#, python-format
+msgid "You can read this again any time from <a href=\"%(about_url)s\">About</a>."
+msgstr "Podes ler isto outra vez quando quiseres em <a href=\"%(about_url)s\">Sobre</a>."
+
+#: core/cloudflare_access.py
+msgid "Couchlog could not confirm who you are. Close this page and sign in again with your email."
+msgstr "O Couchlog não conseguiu confirmar quem és. Fecha esta página e entra outra vez com o teu email."
+
+#: core/cloudflare_access.py
+msgid "Couchlog cannot confirm who you are right now. Try again in a few minutes."
+msgstr "O Couchlog não consegue confirmar quem és neste momento. Tenta outra vez daqui a alguns minutos."
+
+#: core/cloudflare_access.py
+msgid "Cloudflare did not say which email you signed in with, so Couchlog cannot open an account."
+msgstr "A Cloudflare não disse com que email entraste, por isso o Couchlog não consegue abrir uma conta."
+
+#: core/cloudflare_access.py
+msgid "More than one Couchlog account uses this email, so nobody is signed in. Ask the owner to fix it."
+msgstr "Há mais do que uma conta do Couchlog com este email, por isso ninguém entrou. Pede à dona da app para resolver."
+
+#: core/cloudflare_access.py
+msgid "Another Couchlog account already uses this email as its username. Ask the owner to fix it."
+msgstr "Outra conta do Couchlog já usa este email como nome de utilizador. Pede à dona da app para resolver."
+
+#: core/cloudflare_access.py
+msgid "This Couchlog account has been deactivated."
+msgstr "Esta conta do Couchlog foi desativada."
+
+#: core/demo.py
+#, python-brace-format
+msgid "The demo allows {limit} searches an hour. Try again a little later."
+msgstr "A demo permite {limit} pesquisas por hora. Tenta outra vez daqui a pouco."
+
+#: core/demo.py
+#, python-brace-format
+msgid ""
+"The demo allows {limit} changes a day, and this visit has used them all, so nothing was saved. Undo and the buttons "
+"that take something back still work."
+msgstr ""
+"A demo permite {limit} alterações por dia, e esta visita já as usou todas, por isso nada foi guardado. Anular e os "
+"botões que retiram algo continuam a funcionar."
+
+#: core/demo.py
+msgid "The demo has asked TMDB as often as it may this hour. Try again later."
+msgstr "A demo já perguntou ao TMDB tantas vezes quanto pode nesta hora. Tenta outra vez mais tarde."
+
+#: core/demo.py
+msgid "The demo could not load its sample titles from TMDB. Try again in a minute."
+msgstr "A demo não conseguiu carregar os títulos de exemplo do TMDB. Tenta outra vez daqui a um minuto."
+
+#: core/forms.py
+msgid "Choose a time zone"
+msgstr "Escolhe um fuso horário"
+
+#: core/forms.py
+#, python-format
+msgid "The note can be at most %(most)s characters, and yours has %(count)s. Nothing was saved."
+msgstr "A nota pode ter no máximo %(most)s caracteres, e a tua tem %(count)s. Nada foi guardado."
+
+#: core/forms.py
+msgid "Pick the day you watched it, or tick “Date unknown”."
+msgstr "Escolhe o dia em que o viste, ou assinala “Data desconhecida”."
+
+#: core/forms.py
+msgid "That day has not happened yet."
+msgstr "Esse dia ainda não chegou."
+
+#: core/forms.py
+msgid "Give the tag a name. Nothing was saved."
+msgstr "Dá um nome à etiqueta. Nada foi guardado."
+
+#: core/forms.py
+#, python-format
+msgid "A tag can be at most %(most)s characters, and yours has %(count)s. Nothing was saved."
+msgstr "Uma etiqueta pode ter no máximo %(most)s caracteres, e a tua tem %(count)s. Nada foi guardado."
+
+#: core/middleware.py
+msgid "The admin page only opens from the home address."
+msgstr "A página de administração só abre a partir do endereço de casa."
+
+#: core/middleware.py
+msgid "Choose your time zone to continue."
+msgstr "Escolhe o teu fuso horário para continuar."
+
+#: core/releases.py
+#, python-format
+msgid "%(count)s episodes"
+msgstr "%(count)s episódios"
+
+#: core/releases.py
+msgid "In cinemas"
+msgstr "Nos cinemas"
+
+#: core/releases.py
+msgid "Streaming release"
+msgstr "Estreia em streaming"
+
+#: core/releases.py
+msgid "today"
+msgstr "hoje"
+
+#: core/releases.py
+msgid "tomorrow"
+msgstr "amanhã"
+
+#: core/releases.py
+#, python-format
+msgid "in %(days)s day"
+msgid_plural "in %(days)s days"
+msgstr[0] "daqui a %(days)s dia"
+msgstr[1] "daqui a %(days)s dias"
+
+#: core/suggestions.py
+msgid "Rate a few titles to make these yours."
+msgstr "Avalia alguns títulos para que estas sugestões sejam à tua medida."
+
+#: core/suggestions.py
+msgid "Suggestions from your own taste are worked out once a day: they will be here after the next update."
+msgstr "As sugestões a partir do teu gosto são calculadas uma vez por dia: vão aparecer aqui depois da próxima atualização."
+
+#: core/time_spent.py
+#, python-format
+msgid "%(count)d year"
+msgid_plural "%(count)d years"
+msgstr[0] "%(count)d ano"
+msgstr[1] "%(count)d anos"
+
+#: core/time_spent.py
+#, python-format
+msgid "%(count)d month"
+msgid_plural "%(count)d months"
+msgstr[0] "%(count)d mês"
+msgstr[1] "%(count)d meses"
+
+#: core/time_spent.py
+#, python-format
+msgid "%(count)d day"
+msgid_plural "%(count)d days"
+msgstr[0] "%(count)d dia"
+msgstr[1] "%(count)d dias"
+
+#: core/time_spent.py
+#, python-format
+msgid "%(count)d hour"
+msgid_plural "%(count)d hours"
+msgstr[0] "%(count)d hora"
+msgstr[1] "%(count)d horas"
+
+#: core/time_spent.py
+#, python-format
+msgid "%(count)d minute"
+msgid_plural "%(count)d minutes"
+msgstr[0] "%(count)d minuto"
+msgstr[1] "%(count)d minutos"
+
+#: core/time_spent.py
+msgid "Other"
+msgstr "Outros"
+
+#: core/time_spent.py
+msgid "0 minutes"
+msgstr "0 minutos"
+
+#: core/title_line.py
+#, python-format
+msgid "~%(length)s per episode"
+msgstr "~%(length)s por episódio"
+
+#: core/tmdb.py
+msgid "TMDB_API_KEY is not set. Put your TMDB key in the .env file (see .env.example)."
+msgstr "O TMDB_API_KEY não está definido. Põe a tua chave do TMDB no ficheiro .env (vê o .env.example)."
+
+#: core/tmdb.py
+msgid "Could not reach TMDB. Check the internet connection and try again."
+msgstr "Não foi possível contactar o TMDB. Verifica a ligação à internet e tenta outra vez."
+
+#: core/tmdb.py
+msgid "TMDB did not accept the key. Check TMDB_API_KEY in the .env file."
+msgstr "O TMDB não aceitou a chave. Verifica o TMDB_API_KEY no ficheiro .env."
+
+#: core/tmdb.py
+msgid "TMDB does not have that title."
+msgstr "O TMDB não tem esse título."
+
+#: core/tmdb.py
+#, python-format
+msgid "TMDB answered with an error (code %(code)s). Try again later."
+msgstr "O TMDB respondeu com um erro (código %(code)s). Tenta outra vez mais tarde."
+
+#: core/tmdb.py
+msgid "Stream"
+msgstr "Streaming"
+
+#: core/tmdb.py
+msgid "Rent"
+msgstr "Alugar"
+
+#: core/tmdb.py
+msgid "Buy"
+msgstr "Comprar"
+
+#: core/tmdb.py
+msgid "Free"
+msgstr "Grátis"
+
+#: core/tmdb.py
+msgid "(with ads)"
+msgstr "(com anúncios)"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Action"
+msgstr "Ação"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Action & Adventure"
+msgstr "Ação e Aventura"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Adventure"
+msgstr "Aventura"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Animation"
+msgstr "Animação"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Comedy"
+msgstr "Comédia"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Crime"
+msgstr "Crime"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Documentary"
+msgstr "Documentário"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Drama"
+msgstr "Drama"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Family"
+msgstr "Família"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Fantasy"
+msgstr "Fantasia"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "History"
+msgstr "História"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Horror"
+msgstr "Terror"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Kids"
+msgstr "Infantil"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Music"
+msgstr "Música"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Mystery"
+msgstr "Mistério"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "News"
+msgstr "Notícias"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Reality"
+msgstr "Reality show"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Romance"
+msgstr "Romance"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Sci-Fi & Fantasy"
+msgstr "Ficção Científica e Fantasia"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Science Fiction"
+msgstr "Ficção Científica"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Soap"
+msgstr "Novela"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Talk"
+msgstr "Talk show"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Thriller"
+msgstr "Thriller"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "TV Movie"
+msgstr "Filme de TV"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "War"
+msgstr "Guerra"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "War & Politics"
+msgstr "Guerra e Política"
+
+#: core/tmdb_words.py
+msgctxt "genre"
+msgid "Western"
+msgstr "Western"
+
+#: core/tmdb_words.py
+msgctxt "series status"
+msgid "Returning Series"
+msgstr "Em exibição"
+
+#: core/tmdb_words.py
+msgctxt "series status"
+msgid "Planned"
+msgstr "Planeada"
+
+#: core/tmdb_words.py
+msgctxt "series status"
+msgid "In Production"
+msgstr "Em produção"
+
+#: core/tmdb_words.py
+msgctxt "series status"
+msgid "Ended"
+msgstr "Terminada"
+
+#: core/tmdb_words.py
+msgctxt "series status"
+msgid "Canceled"
+msgstr "Cancelada"
+
+#: core/tmdb_words.py
+msgctxt "series status"
+msgid "Pilot"
+msgstr "Piloto"
+
+#: core/tvmaze.py
+msgid "TVmaze is off in the demo."
+msgstr "O TVmaze está desligado na demo."
+
+#: core/tvmaze.py
+msgid "Could not reach TVmaze. Check the internet connection and try again."
+msgstr "Não foi possível contactar o TVmaze. Verifica a ligação à internet e tenta outra vez."
+
+#: core/tvmaze.py
+msgid "TVmaze does not have that series."
+msgstr "O TVmaze não tem essa série."
+
+#: core/tvmaze.py
+#, python-format
+msgid "TVmaze answered with an error (code %(code)s). Try again later."
+msgstr "O TVmaze respondeu com um erro (código %(code)s). Tenta outra vez mais tarde."
+
+#: core/views.py
+#, python-format
+msgid "It is too late to undo removing “%(title)s”. You can add it again from Search."
+msgstr "Já é tarde para anular a remoção de “%(title)s”. Podes adicioná-lo outra vez em Pesquisar."
+
+#: core/views.py
+#, python-format
+msgid "You already have a tag called “%(name)s”."
+msgstr "Já tens uma etiqueta chamada “%(name)s”."
+
+#: core/views.py
+msgid "Movies for you"
+msgstr "Filmes para ti"
+
+#: core/views.py
+msgid "Suggested movies"
+msgstr "Filmes sugeridos"
+
+#: core/views.py
+msgid "Series for you"
+msgstr "Séries para ti"
+
+#: core/views.py
+msgid "Suggested series"
+msgstr "Séries sugeridas"
+
+#: core/views.py
+msgid "It is too late to undo that. Those suggestions come back later, at the end of the line."
+msgstr "Já é tarde para anular isso. Essas sugestões voltam mais tarde, no fim da fila."
+
+#: core/views.py
+#, python-format
+msgid "%(length)s episodes"
+msgstr "episódios de %(length)s"
+
+#: core/views.py
+#, python-format
+msgid "%(problem)s Showing the episodes saved earlier."
+msgstr "%(problem)s A mostrar os episódios guardados antes."
+
+#: core/views.py
+#, python-format
+msgid "“%(title)s” is under Series → Dropped now. Bring it back any time."
+msgstr "“%(title)s” está agora em Séries → Abandonadas. Podes trazê-la de volta quando quiseres."
+
+#: core/views.py
+#, python-format
+msgid "“%(title)s” is already in your Dropped list."
+msgstr "“%(title)s” já está na tua lista Abandonadas."
+
+#: core/views.py
+#, python-format
+msgid "“%(title)s” is not in your Dropped list."
+msgstr "“%(title)s” não está na tua lista Abandonadas."
+
+#: core/views.py
+#, python-format
+msgid "Brought “%(title)s” back. It is in its own tab again."
+msgstr "“%(title)s” voltou. Está outra vez no seu separador."
+
+#: core/views.py
+#, python-format
+msgid "“%(title)s” is not on any of your lists."
+msgstr "“%(title)s” não está em nenhuma das tuas listas."
+
+#: core/views.py
+#, python-format
+msgid "Removed “%(title)s” from all your lists, with its history."
+msgstr "“%(title)s” foi removida de todas as tuas listas, com o histórico."
+
+#: core/views.py
+msgid "There is nothing to undo for that series."
+msgstr "Não há nada para anular nessa série."
+
+#: core/views.py
+#, python-format
+msgid "“%(title)s” was changed since it was removed, so it was not put back."
+msgstr "“%(title)s” foi alterada depois de ser removida, por isso não foi reposta."
+
+#: core/views.py
+#, python-format
+msgid "Put “%(title)s” back on all your lists, with its history."
+msgstr "“%(title)s” voltou a todas as tuas listas, com o histórico."
+
+#: core/views.py
+#, python-format
+msgid "“%(title)s” is already on your To Watch list."
+msgstr "“%(title)s” já está na tua lista Para ver."
+
+#: core/views.py
+msgid "That title is not on your To Watch list."
+msgstr "Esse título não está na tua lista Para ver."
+
+#: core/views.py
+msgid "There is nothing to undo for that title."
+msgstr "Não há nada para anular nesse título."
+
+#: core/views.py
+#, python-format
+msgid "Put “%(title)s” back on your To Watch list."
+msgstr "“%(title)s” voltou à tua lista Para ver."
+
+#: core/views.py
+msgid "5 stars"
+msgstr "5 estrelas"
+
+#: core/views.py
+msgid "4 stars or more"
+msgstr "4 estrelas ou mais"
+
+#: core/views.py
+msgid "3 stars or more"
+msgstr "3 estrelas ou mais"
+
+#: core/views.py
+msgid "2 stars or more"
+msgstr "2 estrelas ou mais"
+
+#: core/views.py
+msgid "1 star or more"
+msgstr "1 estrela ou mais"
+
+#: core/views.py
+msgid "Not rated"
+msgstr "Sem avaliação"
+
+#: core/views.py
+msgid "Year, newest first"
+msgstr "Ano, mais recentes primeiro"
+
+#: core/views.py
+msgid "Year, oldest first"
+msgstr "Ano, mais antigos primeiro"
+
+#: core/views.py
+msgid "Nothing changed, so nothing was saved."
+msgstr "Nada mudou, por isso nada foi guardado."
+
+#: core/views.py
+msgid "rating saved"
+msgstr "avaliação guardada"
+
+#: core/views.py
+msgid "rating removed"
+msgstr "avaliação removida"
+
+#: core/views.py
+msgid "note saved"
+msgstr "nota guardada"
+
+#: core/views.py
+msgid "note removed"
+msgstr "nota removida"
+
+#: core/views.py
+#, python-format
+msgid "%(first)s and %(second)s"
+msgstr "%(first)s e %(second)s"
+
+#: core/views.py
+#, python-format
+msgid "Added another watch of “%(title)s”."
+msgstr "Mais uma visualização de “%(title)s” adicionada."
+
+#: core/views.py
+#, python-format
+msgid "Marked “%(title)s” as watched."
+msgstr "“%(title)s” marcado como visto."
+
+#: core/views.py
+msgid "Specials"
+msgstr "Especiais"
+
+#: core/views.py
+#, python-format
+msgid "Season %(number)s"
+msgstr "Temporada %(number)s"
+
+#: core/views.py
+#, python-format
+msgid "%(name)s has no air date yet, so it cannot be marked."
+msgstr "%(name)s ainda não tem data de estreia, por isso não pode ser marcado."
+
+#: core/views.py
+#, python-format
+msgid "%(name)s has not aired yet, so it cannot be marked."
+msgstr "%(name)s ainda não foi emitido, por isso não pode ser marcado."
+
+#: core/views.py
+#, python-format
+msgid "%(name)s is already marked as watched."
+msgstr "%(name)s já está marcado como visto."
+
+#: core/views.py
+#, python-format
+msgid "Marked %(name)s as watched."
+msgstr "%(name)s marcado como visto."
+
+#: core/views.py
+msgid "That watch is not in your history."
+msgstr "Essa visualização não está no teu histórico."
+
+#: core/views.py
+#, python-format
+msgid "Removed one watch of “%(title)s”."
+msgstr "Uma visualização de “%(title)s” removida."
+
+#: core/views.py
+#, python-format
+msgid "Marked “%(title)s” as not watched."
+msgstr "“%(title)s” marcado como não visto."
+
+#: core/views.py
+msgid "It is back on your To Watch list."
+msgstr "Está outra vez na tua lista Para ver."
+
+#: core/views.py
+#, python-format
+msgid "%(name)s has no air date yet, so nothing can be marked up to it."
+msgstr "%(name)s ainda não tem data de estreia, por isso nada pode ser marcado até ele."
+
+#: core/views.py
+#, python-format
+msgid "%(name)s has not aired yet, so nothing can be marked up to it."
+msgstr "%(name)s ainda não foi emitido, por isso nada pode ser marcado até ele."
+
+#: core/views.py
+msgid "Time zone saved."
+msgstr "Fuso horário guardado."
+
