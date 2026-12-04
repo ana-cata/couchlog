@@ -1581,13 +1581,36 @@ select.fit {
   touch-action: none;
   user-select: none;
   cursor: grab;
-  transition: transform 0.2s ease;
+  /* Let go too soon, it springs back to its place, a little past it and back. */
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Each new card comes in softly. */
+  animation: mood-card-in 0.25s ease-out;
+}
+
+@keyframes mood-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
 }
 
 /* While the finger holds it, the card moves with it at once (no slow-down). */
 .mood-card.moving {
   transition: none;
   cursor: grabbing;
+}
+
+/* Swiped far or fast enough: it flies off the screen and fades (0.2s, FLY_MS in mood.js) before the next one. */
+.mood-card.flying {
+  transition: transform 0.2s ease-in, opacity 0.2s ease-in;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mood-card {
+    transition: none;
+    animation: none;
+  }
 }
 
 .mood-poster {
@@ -1650,6 +1673,18 @@ select.fit {
   margin: 0;
   padding: 0.5rem 0.25rem;
   font-size: 0.85rem;
+}
+
+/* The answer a dragged card would give if let go now (mood.js): hot pink, like under the mouse. [data-swipe] makes
+   it win over the colours of Pico's outlined buttons. */
+.mood-answers button[data-swipe].leaning {
+  --pico-color: var(--couch-pink);
+  --pico-border-color: var(--couch-pink);
+}
+
+.mood-answers button[data-swipe].leaning:not(.outline) {
+  --pico-background-color: var(--couch-pink);
+  --pico-color: var(--pico-primary-inverse);
 }
 
 .mood-start {

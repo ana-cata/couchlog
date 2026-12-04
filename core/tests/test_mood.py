@@ -588,3 +588,52 @@ def test_in_a_browser_swipe_press_add_and_see_the_new_ideas(live_server, page, u
     expect(page.locator('.results .tile strong')).to_have_text(['New movie 900'])
     expect(page.locator('.results').get_by_role('button', name='Remove from To Watch')).to_be_visible()
     assert ToWatchItem.objects.filter(user=user, title__tmdb_id=900, removed_at=None).exists()
+
+
+def test_in_a_browser_the_quiz_sits_in_the_middle_and_the_swipe_flows(live_server, page, user, respx_mock):
+    for number in (11, 12, 13):
+        listed(user, saved('movie', number, genres=[DRAMA]))
+    respx_mock.get(DISCOVER_MOVIE).respond(json={'results': []})
+    respx_mock.get(TRENDING_MOVIE).respond(json={'results': []})
+    page.set_viewport_size({'width': 390, 'height': 844})
+    log_in(page, live_server)
+    page.get_by_role('button', name='What should I watch?').click()
+    # Something tall above the quiz (like the demo's line, here taller) pushes the card's buttons off the screen.
+    page.evaluate(
+        """() => {
+            const above = document.createElement('p');
+            above.style.height = '300px';
+            document.querySelector('main').prepend(above);
+        }"""
+    )
+    page.get_by_role('button', name='Movie').click()
+    card_shows(page, 'Saved movie 11')
+
+    # The page scrolls so the whole quiz shows below the bar at the top: the card's top and the buttons' bottom.
+    page.wait_for_function(
+        """() => {
+            const bar = document.querySelector('.site-header').getBoundingClientRect().bottom;
+            const card = document.querySelector('.mood-card').getBoundingClientRect();
+            const buttons = document.querySelector('.mood-answers').getBoundingClientRect();
+            return card.top >= bar && buttons.bottom <= window.innerHeight;
+        }"""
+    )
+
+    box = page.locator('.mood-card').bounding_box()
+    middle_x, middle_y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+    # While the card is dragged far enough to the right, Yes lights up; brought back and let go, nothing is answered.
+    page.mouse.move(middle_x, middle_y)
+    page.mouse.down()
+    page.mouse.move(middle_x + 120, middle_y, steps=5)
+    expect(page.get_by_role('button', name='Yes')).to_have_class('leaning')
+    page.mouse.move(middle_x + 10, middle_y, steps=20)
+    expect(page.get_by_role('button', name='Yes')).not_to_have_class('leaning')
+    page.mouse.up()
+    expect(page.locator('.mood-card h2')).to_have_text('Saved movie 11')
+
+    # A quick flick, shorter than a full swipe, still answers: up, so unsure.
+    page.mouse.move(middle_x, middle_y)
+    page.mouse.down()
+    page.mouse.move(middle_x, middle_y - 40, steps=2)
+    page.mouse.up()
+    card_shows(page, 'Saved movie 12')
