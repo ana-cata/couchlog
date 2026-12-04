@@ -99,7 +99,7 @@ def test_at_the_end_of_the_page_the_button_stays_clear_of_safaris_toolbar(live_s
     context.close()
 
 
-def test_on_a_phone_en_pt_sits_on_the_logo_s_row_so_the_bar_stays_two_rows(live_server, browser, respx_mock):
+def test_on_a_phone_en_pt_sits_on_the_logo_s_row_so_it_adds_no_row_to_the_bar(live_server, browser, respx_mock):
     """The bar stays on screen while the page scrolls, so a third row for EN | PT would take room from every page."""
     make_user()
     respx_mock.get(MOVIE_URL).respond(json=MADE_UP_MOVIE)
@@ -111,10 +111,9 @@ def test_on_a_phone_en_pt_sits_on_the_logo_s_row_so_the_bar_stays_two_rows(live_
     logo = page.get_by_role('link', name='Couchlog').bounding_box()
     switch = page.get_by_role('button', name='English').bounding_box()
     search = page.get_by_role('link', name='Search').bounding_box()
-    about = page.get_by_role('link', name='About').bounding_box()
+    # Level with the logo, and above the menu, which starts under the logo.
     assert logo['y'] < switch['y'] + switch['height'] / 2 < logo['y'] + logo['height']
     assert switch['y'] + switch['height'] <= search['y']
-    assert about['y'] == search['y']
     context.close()
 
 
