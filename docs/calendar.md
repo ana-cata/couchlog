@@ -16,7 +16,7 @@
 - **Your own calendar:** each account sees only its own series and list.
 - **Empty:** "Nothing coming up. The Calendar shows the release dates of the movies and series on your lists." with a link to Search.
 - **Adding a title collects its dates right away.** When you press Add to To Watch, Couchlog asks TMDB for the film's cinema and streaming dates, or for the series' episodes and then TVmaze for its upcoming episodes, so the Calendar is right without waiting for the command. A film's dates are collected during the add. A series is put on the list at once and its dates follow a few seconds later, so the Calendar may not show a series you added a moment ago until you reload it (see [To Watch](to-watch.md)).
-- **The dates are not live after that.** The page only shows what was saved. Dates TMDB or TVmaze add or change later (a streaming date, new episodes) arrive when the `refresh_calendar` command runs. On the Raspberry Pi it runs by itself when the Pi starts and every 24 hours (see [Running in Docker](deploying.md)). On the PC with `runserver`, run it by hand now and then.
+- **The dates are not live after that.** The page only shows what was saved. Dates TMDB or TVmaze add or change later (a streaming date, new episodes) arrive when the `refresh_calendar` command runs. On the home server it runs by itself when the server starts and every 24 hours (see [Running in Docker](deploying.md)). On the PC with `runserver`, run it by hand now and then.
 - **No countdown here.** The "today", "tomorrow", "in 3 days" labels are only in the News section on [Home](home.md). The Calendar shows the days as before, and Home's News is cut from the same list (`upcoming()`), so the two always agree.
 
 ## How it works
@@ -50,7 +50,7 @@
 - A series with no IMDb id is not looked up at all. A series TVmaze does not know ends up with no rows. An id TVmaze no longer has (404 on the episodes) is forgotten and looked up again next time.
 - **TVmaze not answering** (no network, an error, or 429 "too many questions": it allows 20 per 10 seconds) never blocks anything. Adding a series still works and TMDB's episodes are there; the next `refresh_calendar` run collects the rest. In the command it is reported on the error output ("Could not refresh the upcoming episodes of “…” from TVmaze: …"), the other series go on, and the command ends with an error so a scheduler can tell.
 - Opening a series page does **not** ask TVmaze.
-- **A series saved before card #33 has no IMDb id yet**, so it has no TVmaze episodes until `refresh_calendar` runs: run it once after `migrate` (it does every series at once). Adding the series again does not help while its episodes are less than a day old, because they are not asked from TMDB again. A database that starts fresh (the Pi) does not have this gap.
+- **A series saved before card #33 has no IMDb id yet**, so it has no TVmaze episodes until `refresh_calendar` runs: run it once after `migrate` (it does every series at once). Adding the series again does not help while its episodes are less than a day old, because they are not asked from TMDB again. A database that starts fresh (the home server) does not have this gap.
 
 **Known limits**
 - **The day can be one early for you if your time zone is west of UTC** (the Americas). TMDB gives each streaming date as midnight UTC, so a film listed for Friday shows on Thursday evening in New York. For Europe, Africa, Asia and Australia the day is the same. It is the choice made on this card.

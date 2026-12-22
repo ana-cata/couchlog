@@ -15,7 +15,7 @@ You need [uv](https://docs.astral.sh/uv/) (it installs Python and the packages).
 ## Useful commands
 
 - `uv run python manage.py tmdb_check` makes one request to TMDB and says whether your key works.
-- `uv run python manage.py refresh_calendar` asks TMDB again about every series on a To Watch list or with a watched episode (new episodes, air dates, whether it has ended) and about the films on a To Watch list (their cinema and streaming dates). It also asks TVmaze for the upcoming episodes TMDB does not list yet. The Calendar page shows what was saved: adding a title to To Watch saves its dates at once, and this command brings in later changes (a streaming date, new episodes, new TVmaze dates). On the PC, run it by hand now and then; on the Pi it runs by itself (`run_daily`, see [docs/deploying.md](deploying.md)). See [docs/calendar.md](calendar.md) and [docs/series.md](series.md).
+- `uv run python manage.py refresh_calendar` asks TMDB again about every series on a To Watch list or with a watched episode (new episodes, air dates, whether it has ended) and about the films on a To Watch list (their cinema and streaming dates). It also asks TVmaze for the upcoming episodes TMDB does not list yet. The Calendar page shows what was saved: adding a title to To Watch saves its dates at once, and this command brings in later changes (a streaming date, new episodes, new TVmaze dates). On the PC, run it by hand now and then; on the home server it runs by itself (`run_daily`, see [docs/deploying.md](deploying.md)). See [docs/calendar.md](calendar.md) and [docs/series.md](series.md).
 - `uv run playwright install chromium` downloads the browser that the end-to-end test drives (about 150 MB). Do this once on each machine before the first `uv run pytest`.
 - `uv run pytest` runs the tests. They use made-up TMDB answers and a temporary database, never the real TMDB. One test opens a real (invisible) browser and walks through the app.
 - `uv run pytest -n auto` runs the same tests side by side, one group per processor core, in about a third of the time (`pytest-xdist`). The GitHub check runs them this way.
@@ -31,7 +31,7 @@ Couchlog is in English and in Portuguese from Portugal ([docs/language.md](langu
 2. Write the Portuguese on each empty `msgstr` line. Keep the `%(name)s` parts as they are: they are filled in by the app.
 3. Run the command again: it builds `django.mo`, the file Django reads. Commit both files.
 
-A test fails while a sentence has no Portuguese or `django.mo` is out of date. The command uses Babel, a development tool installed with the tests, so it works the same on Windows and Linux; the Pi and the demo only read the committed `django.mo`.
+A test fails while a sentence has no Portuguese or `django.mo` is out of date. The command uses Babel, a development tool installed with the tests, so it works the same on Windows and Linux; the home server and the demo only read the committed `django.mo`.
 
 ## Automatic checks
 
@@ -39,11 +39,11 @@ On every pull request, GitHub runs the lint and the tests (`.github/workflows/ch
 
 ## Run it in Docker
 
-The real app runs in Docker on the Raspberry Pi; on the PC, Docker is for trying that setup and everyday work stays with `runserver`. With Docker Desktop running and a `DJANGO_SECRET_KEY` in `.env`, `docker buildx bake --pull --allow=network.host -f docker-compose.yml couchlog` builds it and `docker compose up -d` starts Couchlog at http://localhost:3000, with its own database in a Docker volume that survives `docker compose down`. See [docs/deploying.md](deploying.md) for the steps on the PC and the Pi, the settings and what is checked.
+The real app runs in Docker on the home server; on the PC, Docker is for trying that setup and everyday work stays with `runserver`. With Docker Desktop running and a `DJANGO_SECRET_KEY` in `.env`, `docker buildx bake --pull --allow=network.host -f docker-compose.yml couchlog` builds it and `docker compose up -d` starts Couchlog at http://localhost:3000, with its own database in a Docker volume that survives `docker compose down`. See [docs/deploying.md](deploying.md) for the steps on the PC and the home server, the settings and what is checked.
 
 ## The public demo
 
-A separate copy of Couchlog on Render's free plan, at `https://couchlog-demo.ana-cata.com`: anyone presses **Try the demo** and gets a throwaway account with sample titles, with limits. It is turned on with `DEMO_MODE=true`, which is never set on the PC or the Pi. See [docs/demo.md](demo.md) for what it does and its limits, and [docs/deploying.md](deploying.md#the-public-demo-on-render) for deploying it and switching it off.
+A separate copy of Couchlog on Render's free plan, at `https://couchlog-demo.ana-cata.com`: anyone presses **Try the demo** and gets a throwaway account with sample titles, with limits. It is turned on with `DEMO_MODE=true`, which is never set on the PC or the home server. See [docs/demo.md](demo.md) for what it does and its limits, and [docs/deploying.md](deploying.md#the-public-demo-on-render) for deploying it and switching it off.
 
 ## Open it from the phone
 

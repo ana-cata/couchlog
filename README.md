@@ -4,7 +4,7 @@
 
 _Log what you watch from the couch._
 
-Couchlog is my personal web app for the movies and series I watch: a To Watch list, a history of everything I have seen, and a calendar of what comes out next. It runs on a Raspberry Pi at home, and I use it on my phone.
+Couchlog is my personal web app for the movies and series I watch: a To Watch list, a history of everything I have seen, and a calendar of what comes out next. It runs on a home server, and I use it on my phone.
 
 **Try it:** [couchlog-demo.ana-cata.com](https://couchlog-demo.ana-cata.com). Press **Try the demo** to get a throwaway account with sample titles. The demo sleeps when nobody uses it, so the first visit can take about a minute. Everything in it is erased after 24 hours.
 
@@ -25,9 +25,9 @@ Couchlog is my personal web app for the movies and series I watch: a To Watch li
 
 - **Python 3.14 and Django**, with **htmx**: the server builds the pages, and htmx swaps parts of them in place, so there is no JavaScript app and no build step. Styling with **Pico CSS**. Data in **SQLite**.
 - **Data from TMDB**, saved in Couchlog's own database. Upcoming episode dates also come from **TVmaze**, because TMDB often lists only the first episode of a new season.
-- **At home:** Docker on a Raspberry Pi, with a daily task that refreshes the calendar and backs up the database to Cloudflare R2.
+- **At home:** Docker on a home server, with a daily task that refreshes the calendar and backs up the database to Cloudflare R2.
 - **From outside the home:** Cloudflare Tunnel with Cloudflare Access in front, so only emails on my allow list get in (with a one-time code), and the router stays closed.
-- **The demo** is a separate copy on Render's free plan, with its own database and limits, away from the Pi and my data.
+- **The demo** is a separate copy on Render's free plan, with its own database and limits, away from the home server and my data.
 - **Tests:** pytest with made-up TMDB answers and a fixed "today", and Playwright for tests in a real browser. GitHub Actions runs the lint and the tests on every pull request.
 
 ## Run it yourself
