@@ -36,7 +36,7 @@ Each one speaks to someone using Couchlog for the first time: what the list is f
 - Home, the lists, History and the Calendar never ask TMDB, so they work without it.
 
 **Couchlog does not answer** (new on card #74)
-- A button or a search that gets **no answer** (the phone lost the Wi-Fi, the PC or the Pi is off) shows a line just under the header bar: **"Couchlog did not answer. Check the Wi-Fi and try again."**
+- A button or a search that gets **no answer** (the phone lost the Wi-Fi, the PC or the home server is off) shows a line just under the header bar: **"Couchlog did not answer. Check the Wi-Fi and try again."**
 - One that gets an **error** from Couchlog (a crash on the server) shows **"Something went wrong. Try again."** in the same place.
 - The line is in the bar at the top, so you see it wherever the page is scrolled. It goes by itself as soon as a button or a search works again. Nothing was changed, so there is nothing to undo: press the button again.
 
