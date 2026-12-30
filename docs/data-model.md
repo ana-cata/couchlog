@@ -5,7 +5,7 @@ The database and its tables. Several pages of the app share these tables, so the
 ## What it does
 
 - All of Couchlog's data lives in one file, `db.sqlite3`, in the project folder on the PC.
-- The file is private: it is never committed to GitHub, and it is not shared between the PC and the Raspberry Pi. The Pi starts with its own fresh database.
+- The file is private: it is never committed to GitHub, and it is not shared between the PC and the home server. The home server starts with its own fresh database.
 - The file is created and changed only by running migrations (scripted table changes). Nobody edits tables by hand.
 - Tests never touch this file. They use a temporary database that disappears when the tests finish.
 

@@ -47,7 +47,7 @@
 - **Share** (movies and series, card #122). A small **share icon** (three joined dots, no words) beside my rating: right after the "Rate it or add a note" button, or right of the rating box, level with the stars. Softened like the pencil, hot pink under the mouse; its hover hint and screen readers say "Share". It sends the title's **TMDB page** (like `https://www.themoviedb.org/tv/1396`), so a friend can open it without a Couchlog account.
   - **On a phone or tablet** (a touch screen) it opens the phone's own share menu (WhatsApp, Messages, Mail…) with the name and year, "Breaking Bad (2008)", and the link. Closing the menu without picking anything does nothing.
   - **On a computer** (a mouse) it copies the link and says "Link copied" in a small box under the icon for 3 seconds. Also on Windows, whose Chrome and Edge have a share menu too (my decision on the card).
-  - **Where neither works** (JavaScript off, or a plain `http://` address, where phones and browsers allow neither, such as the PC opened from the phone over the home Wi-Fi) it opens the TMDB page in a new tab. On the Pi (`https`) and the demo it works fully.
+  - **Where neither works** (JavaScript off, or a plain `http://` address, where phones and browsers allow neither, such as the PC opened from the phone over the home Wi-Fi) it opens the TMDB page in a new tab. On the home server (`https`) and the demo it works fully.
   - **Nothing is saved and Couchlog sends nothing**: the phone or the browser does it. So there is nothing to undo.
 - **How "For you" is picked**, for movies and for series separately:
   1. **What you did with each title** gives it a weight. The strongest one counts:
@@ -71,7 +71,7 @@
   - TMDB cannot be reached, or does not accept the key: a short message under the box. For the suggestions, the message takes the place of the movies (or the series) that could not be loaded, and the other block still shows.
   - Nothing matches: "Nothing found for “...”. Check the spelling, or try fewer words or the original title."
   - A title that TMDB does not have: the normal "page not found" screen.
-  - Couchlog itself does not answer a search or a button (no Wi-Fi, the PC or Pi off), or answers with an error: a line under the header bar says so (see [Messages](messages.md)).
+  - Couchlog itself does not answer a search or a button (no Wi-Fi, the PC or home server off), or answers with an error: a line under the header bar says so (see [Messages](messages.md)).
 - A result with no poster shows "No poster", and one with no date shows "Year unknown".
 - **Undo:** not needed for search itself, because search changes none of your data. For a rating and note, editing again is the way back (see above).
 
@@ -140,7 +140,7 @@
 **Where to watch** (`get_watch_providers` in `core/tmdb.py`, `country_of` in `core/where_to_watch.py`, the view `where_to_watch` in `core/views.py`, `_where_to_watch.html`)
 - `title.html` has a "loading…" line with `hx-trigger="load"`: once the page is shown, htmx asks `/<kind>/<id>/where-to-watch/` and puts the answer in its place. So the page (which comes back after every button on a movie page) never waits for TMDB, and a TMDB problem only shows in the line. It is the last thing in `.title-details`, so when it fills in nothing above it moves. Without JavaScript it stays on "loading…".
 - TMDB answers with a list per country (two-letter codes like `PT`), each with up to five lists of services and a `link` to TMDB's page (not used). Only the account's country is kept. The groups, in order: Stream (`flatrate`), Rent (`rent`), Buy (`buy`), Free (`free`, then `ads` with "(with ads)" after the name). Within a group, TMDB's `display_priority` gives the order, and a name is shown once. Logos are not used.
-- **The country:** `country_of(time zone)` reads two tables of the time zone data package `tzdata` (a dependency since this card, so the Pi has it too): `zone.tab` gives each time zone one country (`Europe/Lisbon` → `PT`), and `iso3166.tab` the country's name. Read once and kept while the app runs. Anything not in `zone.tab` (`UTC`, an empty time zone, an old alias) gives `PT`.
+- **The country:** `country_of(time zone)` reads two tables of the time zone data package `tzdata` (a dependency since this card, so the home server has it too): `zone.tab` gives each time zone one country (`Europe/Lisbon` → `PT`), and `iso3166.tab` the country's name. Read once and kept while the app runs. Anything not in `zone.tab` (`UTC`, an empty time zone, an old alias) gives `PT`.
 - JustWatch must be credited (TMDB's terms, or it revokes access to the API). The terms do not say where, and the credit is on the About page ([about.md](about.md)), not on the line (my decision on the card).
 - The answer is always a normal page answer (code 200), also for a TMDB problem, because htmx only puts a normal answer in the page.
 - Tests: `core/tests/test_where_to_watch.py` (the line at the end of a movie's and a series' page, a movie and a series with services, groups and order, only the groups that have one, no link and no credit on the line, none, only in another country, the country from the time zone, TMDB not answering, names as plain text, nothing saved, login needed, and on a 360-pixel-wide phone in a real browser: the line wraps and the button stays on the screen). In every other real-browser test the line answers "none found" (`core/tests/conftest.py`), so no browser test reaches TMDB.
@@ -177,7 +177,7 @@
 - Tests: `core/tests/test_share.py` (the movie and the series link, the words with and without a year, a plain link in a new tab, an icon beside the rating and not under the poster; and in a real browser: where the icon sits on a phone with and without a rating, the copy and "Link copied" on a computer even with a share menu there, the share menu on a phone with the right words and link, closing it, and opening TMDB where neither is there).
 
 **Known limits**
-- Share only works fully on `https` (the Pi, the demo) or on the PC itself (`localhost`).
+- Share only works fully on `https` (the home server, the demo) or on the PC itself (`localhost`).
 - Only the first 20 results; there is no "more results" button.
 - For you finds new candidates once a day, from the first page of each TMDB list. Its order changes at once, but a new favourite director only brings new titles after the next daily update. On the PC with `runserver`, run `uv run python manage.py refresh_suggestions` by hand.
 - TMDB has more keywords and votes for popular titles, so they still have a better chance of being found (accepted, plan.md). Series cannot be looked for by person on TMDB, only scored by them.
